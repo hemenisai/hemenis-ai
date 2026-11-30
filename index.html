@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Hemenİş AI — Hızlı İş & Eleman Eşleştirme</title>
+  <style>
+    :root {
+      --bg: #0b121b;
+      --card: #121c29;
+      --card-2: #182536;
+      --line: #273950;
+      --text: #eef4fb;
+      --muted: #9eb0c7;
+      --accent: #18b86b;
+      --accent-dark: #108e52;
+      --warn: #e09f1f;
+      --danger: #e5534b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 12px 14px; background: var(--card);
+      border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px;
+    }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand span { color: var(--accent); }
+    .voice-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .voice-btn.active { border-color: var(--accent); color: #7ef0b6; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    }
+    h1, h2 { margin: 0 0 8px; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 12px; font-size: 15px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+    }
+    .row-inline { display: flex; gap: 8px; align-items: center; }
+    .chip-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip-btn.selected { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .ai-note {
+      margin-top: 6px; font-size: 12px; color: #7ef0b6;
+      background: rgba(24, 184, 107, 0.12); border: 1px solid rgba(24, 184, 107, 0.35);
+      border-radius: 8px; padding: 6px 10px; display: none;
+    }
+    .doc-stack { display: flex; flex-direction: column; gap: 8px; }
+    .doc-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    }
+    .remove-btn {
+      background: rgba(229, 83, 75, 0.18); color: #ff8e88; border: 1px solid rgba(229, 83, 75, 0.45);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn {
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 800;
+      border: none; border-radius: 12px; background: var(--accent); color: #06140d; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .alert {
+      padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: 13px; display: none;
+    }
+    .alert.warn {
+      display: block; background: rgba(224, 159, 31, 0.15);
+      border: 1px solid var(--warn); color: #ffd57a;
+    }
+    .alert.err {
+      display: block; background: rgba(229, 83, 75, 0.16);
+      border: 1px solid var(--danger); color: #ffa6a0;
+    }
+    .alert.ok {
+      display: block; background: rgba(24, 184, 107, 0.15);
+      border: 1px solid var(--accent); color: #8af5bf;
+    }
+    .quota-box {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .quota-stat {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+    }
+    .quota-stat .k { font-size: 11px; color: var(--muted); }
+    .quota-stat .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .job-card {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .job-title { font-weight: 800; font-size: 15px; }
+    .job-meta { font-size: 12px; color: var(--muted); margin: 4px 0 10px; }
+    .apply-btn {
+      background: var(--accent); color: #06140d; border: none; border-radius: 9px;
+      padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .apply-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pro-box {
+      border: 1px dashed var(--warn); background: rgba(224, 159, 31, 0.08);
+      border-radius: 12px; padding: 12px; margin-top: 10px; display: none;
+    }
+    .status-pill {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 4px 8px;
+      border-radius: 999px; background: rgba(24, 184, 107, 0.16); color: #7ef0b6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Hemenİş <span>AI</span> — Aday</div>
+      <button id="voiceToggle" class="voice-btn active" type="button">Sesli Rehber: Açık</button>
+    </div>
+
+    <div id="globalAlert" class="alert"></div>
+
+    <div class="card">
+      <h1>Hızlı Aday Kaydı</h1>
+      <p class="sub">Uzun özgeçmiş gerekmez. Alanları doldurup sesli veya yazılı yönlendirmeyi takip edin.</p>
+
+      <div class="field">
+        <label for="fullName">Ad Soyad *</label>
+        <input id="fullName" type="text" placeholder="Örn: Mehmet Yılmaz" autocomplete="name" />
+        <div id="nameAiNote" class="ai-note"></div>
+      </div>
+
+      <div class="field">
+        <label for="phoneInput">Telefon Numarası *</label>
+        <input id="phoneInput" type="tel" inputmode="tel" placeholder="Örn: 0532 000 00 00" autocomplete="tel" />
+      </div>
+
+      <div class="field">
+        <label for="emailInput">E-posta (İsteğe Bağlı)</label>
+        <div class="row-inline">
+          <input id="emailInput" type="email" placeholder="ornek@mail.com" />
+          <button id="noEmailBtn" class="chip-btn" type="button">Yok</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="citySelect">İl *</label>
+        <select id="citySelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="districtSelect">İlçe *</label>
+        <select id="districtSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="branchSelect">İş Kolu *</label>
+        <select id="branchSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="roleSelect">Görev / Alt Branş *</label>
+        <select id="roleSelect"></select>
+        <div class="row-inline" style="margin-top:8px;">
+          <input id="customRoleInput" type="text" placeholder="Listede yoksa yazın (Örn: forklift operatrü)" />
+          <button id="addCustomRoleBtn" class="chip-btn" type="button">Ekle</button>
+        </div>
+        <div id="roleAiNote" class="ai-note"></div>
+      </div>
+
+      <div class="field">
+        <label for="docSelect">Belgeler (Ehliyet, SRC, MYK, Psikoteknik vb.)</label>
+        <div class="row-inline">
+          <select id="docSelect">
+            <option value="">Belge seçin...</option>
+            <option value="B Sınıfı Ehliyet">B Sınıfı Ehliyet</option>
+            <option value="E / D Sınıfı Ehliyet">E / D Sınıfı Ehliyet</option>
+            <option value="SRC 1 / SRC 2">SRC 1 / SRC 2</option>
+            <option value="SRC 3 / SRC 4">SRC 3 / SRC 4</option>
+            <option value="Psikoteknik Belgesi">Psikoteknik Belgesi</option>
+            <option value="MYK Mesleki Yeterlilik">MYK Mesleki Yeterlilik</option>
+            <option value="Forklift Operatör Belgesi">Forklift Operatör Belgesi</option>
+            <option value="Hijyen Belgesi">Hijyen Belgesi</option>
+          </select>
+          <button id="addDocBtn" class="chip-btn" type="button">Ekle</button>
+        </div>
+        <div id="docStack" class="doc-stack" style="margin-top:8px;"></div>
+      </div>
+
+      <button id="saveProfileBtn" class="primary-btn" type="button">Kaydı Tamamla ve İşleri Gör</button>
+    </div>
+
+    <div id="sessionCard" class="card" style="display:none;">
+      <h2>Üyelik ve Başvuru Durumu</h2>
+      <div class="quota-box">
+        <div class="quota-stat">
+          <div class="k">Paket Durumu</div>
+          <div id="planStatusText" class="v">3 Gün Ücretsiz Deneme</div>
+        </div>
+        <div class="quota-stat">
+          <div class="k">Kullanılan Başvuru</div>
+          <div id="quotaCountText" class="v">0 / 5</div>
+        </div>
+      </div>
+      <div id="limitMsg" class="alert"></div>
+
+      <div id="proUpgradeBox" class="pro-box">
+        <strong>Aylık Pro Üyelik — 49 TL / Ay (10 Başvuru Hakkı)</strong>
+        <p class="sub" style="margin:6px 0 10px;">
+          Ödeme yönteminizi seçip talep gönderin. Yönetici ödemeyi onayladığında Pro hakkınız aktif olur.
+        </p>
+        <div class="row-inline" style="margin-bottom:10px;">
+          <button type="button" class="chip-btn pay-opt selected" data-pay="Kredi Kartı">Kredi Kartı</button>
+          <button type="button" class="chip-btn pay-opt" data-pay="IBAN / Havale">IBAN / Havale</button>
+        </div>
+        <button id="requestProBtn" class="chip-btn" style="width:100%; background:var(--warn); color:#191202;" type="button">
+          49 TL Pro Ödeme Talebi Gönder
+        </button>
+      </div>
+    </div>
+
+    <div id="jobsCard" class="card" style="display:none;">
+      <h2>Size Uygun İş İlanları</h2>
+      <p class="sub">Başvurularınız doğrudan işverene iletilir; doğrudan arama veya WhatsApp butonu bulunmaz.</p>
+      <div id="jobsList"></div>
+    </div>
+
+    <div id="appsCard" class="card" style="display:none;">
+      <h2>Yaptığım Başvurular</h2>
+      <div id="appsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://iugynmtwpvryeaoomiwp.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1Z3lubXR3cHZyeWVhb29taXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MDAwMDAsImV4cCI6MjA4MDA3NjAwMH0.placeholder";
+
+    const LOCATIONS = {
+      "Bursa": ["Gemlik", "Osmangazi", "Nilüfer", "Yıldırım", "İnegöl", "Mudanya", "Orhangazi", "Mustafakemalpaşa", "Karacabey"],
+      "İstanbul": ["Esenyurt", "Pendik", "Ümraniye", "Başakşehir", "Tuzla", "Kartal", "Kadıköy", "Fatih", "Bağcılar"],
+      "Ankara": ["Çankaya", "Keçiören", "Yenimahalle", "Sincan", "Etimesgut", "Mamak", "Kahramankazan"],
+      "İzmir": ["Konak", "Karşıyaka", "Bornova", "Buca", "Çiğli", "Menemen", "Torbalı", "Aliağa"],
+      "Kocaeli": ["İzmit", "Gebze", "Darıca", "Körfez", "Çayırova", "Gölcük", "Kartepe"],
+      "Adana": ["Seyhan", "Yüreğir", "Çukurova", "Sarıçam", "Ceyhan"],
+      "Antalya": ["Muratpaşa", "Kepez", "Konyaaltı", "Alanya", "Manavgat"],
+      "Konya": ["Selçuklu", "Meram", "Karatay", "Ereğli"]
+    };
+
+    const BRANCHES = {
+      "Şoförlük / Servis": ["Servis Şoförü", "Ağır Vasıta / Kamyon Şoförü", "Kurye / Dağıtım Şoförü", "Özel / Makam Şoförü"],
+      "Depo / Lojistik": ["Depo Elemanı", "Forklift Operatörü", "Yükleme / Boşaltma", "Sipariş Hazırlama"],
+      "Fabrika / Üretim": ["Üretim Operatörü", "Kaynakçı", "Montaj Elemanı", "Kalite Kontrol"],
+      "Market / Perakende": ["Kasiyer", "Reyon / Depo Elemanı", "Temizlik Personeli"],
+      "Restoran / Mutfak": ["Aşçı / Usta", "Mutfak Yardımcısı", "Garson / Servis", "Bulaşıkçı"],
+      "İnşaat / Saha": ["Kalfa / Usta", "Düz İşçi", "Elektrik / Tesisat", "Boya / Sıva"],
+      "Temizlik / Hizmet": ["Bina / Ofis Temizliği", "Kat Görevlisi", "Güvenlik Görevlisi"],
+      "Tarım / Bahçe": ["Tarım İşçisi", "Bahçıvan / Budama", "Sera Elemanı"]
+    };
+
+    const SAMPLE_JOBS = [
+      { id: "job-101", company: "Gemlik Liman Lojistik A.Ş.", city: "Bursa", district: "Gemlik", branch: "Depo / Lojistik", role: "Forklift Operatörü", source: "Yerel İlan" },
+      { id: "job-102", company: "Marmara Servis Taşımacılık", city: "Bursa", district: "Gemlik", branch: "Şoförlük / Servis", role: "Servis Şoförü", source: "Kariyer.net" },
+      { id: "job-103", company: "Anadolu Gıda Üretim", city: "Bursa", district: "Osmangazi", branch: "Fabrika / Üretim", role: "Üretim Operatörü", source: "Yenibiriş" },
+      { id: "job-104", company: "Esenyurt Lojistik Merkezi", city: "İstanbul", district: "Esenyurt", branch: "Depo / Lojistik", role: "Depo Elemanı", source: "Kariyer.net" },
+      { id: "job-105", company: "Başkent Soğuk Zincir", city: "Ankara", district: "Yenimahalle", branch: "Şoförlük / Servis", role: "Ağır Vasıta / Kamyon Şoförü", source: "Yenibiriş" }
+    ];
+
+    const state = {
+      voiceEnabled: true,
+      noEmail: false,
+      docs: [],
+      selectedPay: "Kredi Kartı",
+      activeProfile: null,
+      applications: []
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function speak(text) {
+      if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "tr-TR";
+        u.rate = 0.98;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function showAlert(type, msg) {
+      const box = el("globalAlert");
+      box.className = `alert ${type}`;
+      box.textContent = msg;
+    }
+
+    function normalizePhone(raw) {
+      let digits = (raw || "").replace(/\D/g, "");
+      if (digits.startsWith("90") && digits.length === 12) digits = digits.slice(2);
+      if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
+      return digits;
+    }
+
+    function normalizeTextAI(raw) {
+      const cleaned = (raw || "").trim().replace(/\s+/g, " ");
+      const fixes = {
+        "forklift operatrü": "Forklift Operatörü",
+        "forklift operatoru": "Forklift Operatörü",
+        "servis soforu": "Servis Şoförü",
+        "depo elemani": "Depo Elemanı",
+        "uretim operatoru": "Üretim Operatörü",
+        "asci": "Aşçı / Usta",
+        "aşçı": "Aşçı / Usta"
+      };
+      const lower = cleaned.toLocaleLowerCase("tr-TR");
+      if (fixes[lower]) return { value: fixes[lower], changed: true };
+      const titleCased = cleaned
+        .split(" ")
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR"))
+        .join(" ");
+      return { value: titleCased, changed: titleCased !== cleaned && cleaned.length > 1 };
+    }
+
+    function loadStorage() {
+      try {
+        return JSON.parse(localStorage.getItem("hemenis_v3_db") || '{"candidates":{},"applications":[]}');
+      } catch (_) {
+        return { candidates: {}, applications: [] };
+      }
+    }
+
+    function saveStorage(db) {
+      localStorage.setItem("hemenis_v3_db", JSON.stringify(db));
+    }
+
+    async function syncToSupabase(table, payload) {
+      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.endsWith("placeholder")) return;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    function populateCities() {
+      const citySel = el("citySelect");
+      citySel.innerHTML = `<option value="">İl seçin...</option>` +
+        Object.keys(LOCATIONS).map((c) => `<option value="${c}">${c}</option>`).join("");
+      citySel.value = "Bursa";
+      populateDistricts("Bursa", "Gemlik");
+    }
+
+    function populateDistricts(city, preferredDistrict = "") {
+      const distSel = el("districtSelect");
+      const list = LOCATIONS[city] || [];
+      distSel.innerHTML = `<option value="">İlçe seçin...</option>` +
+        list.map((d) => `<option value="${d}">${d}</option>`).join("");
+      if (preferredDistrict && list.includes(preferredDistrict)) {
+        distSel.value = preferredDistrict;
+      }
+    }
+
+    function populateBranches() {
+      const brSel = el("branchSelect");
+      brSel.innerHTML = `<option value="">İş kolu seçin...</option>` +
+        Object.keys(BRANCHES).map((b) => `<option value="${b}">${b}</option>`).join("");
+      brSel.value = "Depo / Lojistik";
+      populateRoles("Depo / Lojistik");
+    }
+
+    function populateRoles(branch, customRole = "") {
+      const roleSel = el("roleSelect");
+      const roles = [...(BRANCHES[branch] || [])];
+      if (customRole && !roles.includes(customRole)) roles.push(customRole);
+      roleSel.innerHTML = `<option value="">Görev seçin...</option>` +
+        roles.map((r) => `<option value="${r}">${r}</option>`).join("");
+      if (customRole) roleSel.value = customRole;
+      else if (roles.length) roleSel.value = roles[0];
+    }
+
+    function renderDocs() {
+      const stack = el("docStack");
+      if (!state.docs.length) {
+        stack.innerHTML = `<div class="sub" style="margin:0;">Henüz belge eklenmedi.</div>`;
+        return;
+      }
+      stack.innerHTML = state.docs.map((doc, idx) => `
+        <div class="doc-item">
+          <span>${doc}</span>
+          <button type="button" class="remove-btn" data-idx="${idx}">Kaldır</button>
+        </div>
+      `).join("");
+      stack.querySelectorAll(".remove-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.docs.splice(Number(btn.dataset.idx), 1);
+          renderDocs();
+        });
+      });
+    }
+
+    function getQuotaLimit(profile) {
+      return profile.pro_active ? 10 : 5;
+    }
+
+    function isTrialExpired(profile) {
+      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+      return !profile.pro_active && (Date.now() - profile.trial_started_at > threeDaysMs);
+    }
+
+    function renderSession() {
+      const p = state.activeProfile;
+      if (!p) return;
+      el("sessionCard").style.display = "block";
+      el("jobsCard").style.display = "block";
+      el("appsCard").style.display = "block";
+
+      const limit = getQuotaLimit(p);
+      el("planStatusText").textContent = p.pro_active
+        ? "Pro Üyelik (49 TL / Ay)"
+        : (p.pro_payment_pending ? "Pro Ödeme Onayı Bekleniyor" : "3 Gün Ücretsiz Deneme");
+      el("quotaCountText").textContent = `${p.applications_used} / ${limit}`;
+
+      const expired = isTrialExpired(p);
+      const outOfQuota = p.applications_used >= limit;
+      const limitBox = el("limitMsg");
+      const proBox = el("proUpgradeBox");
+
+      if (outOfQuota || expired) {
+        proBox.style.display = "block";
+        limitBox.className = "alert warn";
+        limitBox.textContent = expired
+          ? "Ücretsiz deneme süreniz doldu. Devam etmek için 49 TL / Ay Pro ödeme talebi oluşturun."
+          : `Başvuru hakkınız (${limit} başvuru) doldu. Yeni başvurular için 49 TL / Ay Pro paketine geçebilirsiniz.`;
+      } else {
+        proBox.style.display = p.pro_active ? "none" : "block";
+        limitBox.className = "alert ok";
+        limitBox.textContent = `Başvuru hakkınız aktif (${limit - p.applications_used} hak kaldı).`;
+      }
+
+      renderJobs();
+      renderApplications();
+    }
+
+    function renderJobs() {
+      const p = state.activeProfile;
+      const list = el("jobsList");
+      const limit = getQuotaLimit(p);
+      const blocked = isTrialExpired(p) || p.applications_used >= limit;
+
+      const matched = SAMPLE_JOBS.filter((j) =>
+        j.city === p.city || j.branch === p.branch
+      );
+      const finalJobs = matched.length ? matched : SAMPLE_JOBS;
+
+      list.innerHTML = finalJobs.map((job) => {
+        const already = state.applications.some(
+          (a) => a.phone === p.phone_normalized && a.job_id === job.id
+        );
+        return `
+          <div class="job-card">
+            <div class="job-title">${job.role} — ${job.company}</div>
+            <div class="job-meta">${job.city} / ${job.district} • ${job.branch} • ${job.source}</div>
+            <button type="button" class="apply-btn" data-job="${job.id}" ${blocked || already ? "disabled" : ""}>
+              ${already ? "Başvuruldu" : (blocked ? "Kota / Süre Doldu" : "Başvur")}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".apply-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleApply(btn.dataset.job));
+      });
+    }
+
+    function renderApplications() {
+      const p = state.activeProfile;
+      const list = el("appsList");
+      const mine = state.applications.filter((a) => a.phone === p.phone_normalized);
+      if (!mine.length) {
+        list.innerHTML = `<p class="sub" style="margin:0;">Henüz başvuru yapmadınız.</p>`;
+        return;
+      }
+      list.innerHTML = mine.map((a) => `
+        <div class="job-card">
+          <div class="job-title">${a.role} — ${a.company}</div>
+          <div class="job-meta">${a.city} / ${a.district} • ${a.branch}</div>
+          <span class="status-pill">${a.status}</span>
+        </div>
+      `).join("");
+    }
+
+    function handleApply(jobId) {
+      const db = loadStorage();
+      const p = db.candidates[state.activeProfile.key];
+      const job = SAMPLE_JOBS.find((j) => j.id === jobId);
+      if (!p || !job) return;
+
+      const limit = getQuotaLimit(p);
+      if (isTrialExpired(p) || p.applications_used >= limit) {
+        const msg = "Başvuru limitiniz doldu. 49 TL / Ay Pro üyelik ile devam edebilirsiniz.";
+        showAlert("warn", msg);
+        speak(msg);
+        renderSession();
+        return;
+      }
+
+      p.applications_used += 1;
+      const appRecord = {
+        id: "app-" + Date.now(),
+        phone: p.phone_normalized,
+        job_id: job.id,
+        company: job.company,
+        role: job.role,
+        city: job.city,
+        district: job.district,
+        branch: job.branch,
+        status: "İşverene iletildi — İşverenin dönüşü bekleniyor"
+      };
+      db.candidates[p.key] = p;
+      db.applications.push(appRecord);
+      saveStorage(db);
+
+      state.activeProfile = p;
+      state.applications = db.applications;
+
+      syncToSupabase("job_applications", {
+        candidate_phone: p.phone_normalized,
+        job_source: job.source,
+        external_job_id: job.id,
+        company_name: job.company,
+        city: job.city,
+        district: job.district,
+        branch: job.branch,
+        application_status: appRecord.status
+      });
+
+      const okMsg = `${job.company} ilanına başvurunuz işverene iletildi.`;
+      showAlert("ok", okMsg);
+      speak(okMsg);
+      renderSession();
+    }
+
+    el("voiceToggle").addEventListener("click", () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      const btn = el("voiceToggle");
+      btn.textContent = `Sesli Rehber: ${state.voiceEnabled ? "Açık" : "Kapalı"}`;
+      btn.classList.toggle("active", state.voiceEnabled);
+    });
+
+    el("noEmailBtn").addEventListener("click", () => {
+      state.noEmail = !state.noEmail;
+      el("noEmailBtn").classList.toggle("selected", state.noEmail);
+      el("emailInput").value = state.noEmail ? "Yok" : "";
+      el("emailInput").disabled = state.noEmail;
+    });
+
+    el("fullName").addEventListener("blur", () => {
+      const res = normalizeTextAI(el("fullName").value);
+      if (res.changed) {
+        el("fullName").value = res.value;
+        el("nameAiNote").style.display = "block";
+        el("nameAiNote").textContent = "Bu ibare düzeltilmiştir.";
+      } else {
+        el("nameAiNote").style.display = "none";
+      }
+    });
+
+    el("citySelect").addEventListener("change", () => {
+      populateDistricts(el("citySelect").value);
+    });
+
+    el("branchSelect").addEventListener("change", () => {
+      populateRoles(el("branchSelect").value);
+    });
+
+    el("addCustomRoleBtn").addEventListener("click", () => {
+      const res = normalizeTextAI(el("customRoleInput").value);
+      if (!res.value) {
+        speak("Eksik yeri tamamlayın");
+        return;
+      }
+      populateRoles(el("branchSelect").value, res.value);
+      el("customRoleInput").value = "";
+      el("roleAiNote").style.display = "block";
+      el("roleAiNote").textContent = res.changed
+        ? "Bu ibare düzeltilmiştir ve göreviniz seçildi."
+        : "Göreviniz listeye eklendi ve seçildi.";
+    });
+
+    el("addDocBtn").addEventListener("click", () => {
+      const val = el("docSelect").value;
+      if (!val) return;
+      if (!state.docs.includes(val)) {
+        state.docs.push(val);
+        renderDocs();
+      }
+      el("docSelect").value = "";
+    });
+
+    document.querySelectorAll(".pay-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pay-opt").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.selectedPay = btn.dataset.pay;
+      });
+    });
+
+    el("requestProBtn").addEventListener("click", () => {
+      if (!state.activeProfile) return;
+      const db = loadStorage();
+      const p = db.candidates[state.activeProfile.key];
+      p.pro_payment_pending = true;
+      p.pro_payment_method = state.selectedPay;
+      db.candidates[p.key] = p;
+      saveStorage(db);
+      state.activeProfile = p;
+      const msg = `${state.selectedPay} ile 49 TL Pro ödeme talebiniz alındı. Onay sonrası 10 başvuru hakkınız açılacaktır.`;
+      showAlert("ok", msg);
+      speak(msg);
+      renderSession();
+    });
+
+    el("saveProfileBtn").addEventListener("click", () => {
+      const nameRes = normalizeTextAI(el("fullName").value);
+      const phoneNorm = normalizePhone(el("phoneInput").value);
+      const city = el("citySelect").value;
+      const district = el("districtSelect").value;
+      const branch = el("branchSelect").value;
+      const role = el("roleSelect").value;
+
+      if (!nameRes.value || phoneNorm.length < 10 || !city || !district || !branch || !role) {
+        const missMsg = "Eksik yeri tamamlayın.";
+        showAlert("err", "Lütfen Ad Soyad, geçerli Telefon, İl, İlçe, İş Kolu ve Görev alanlarını doldurun.");
+        speak(missMsg);
+        return;
+      }
+
+      const key = `${nameRes.value.toLocaleLowerCase("tr-TR")}_${phoneNorm}`;
+      const db = loadStorage();
+      const existing = db.candidates[key];
+
+      if (existing && existing.used_free_trial && !existing.pro_active) {
+        const blockMsg = "Daha önce başvuru yaptınız, başvurunuz kabul edilmiyor; lütfen ücretini ödeyerek giriş yapınız.";
+        showAlert("err", blockMsg);
+        speak(blockMsg);
+        state.activeProfile = existing;
+        state.applications = db.applications;
+        renderSession();
+        return;
+      }
+
+      const profile = existing || {
+        key,
+        full_name: nameRes.value,
+        phone_normalized: phoneNorm,
+        email_status: state.noEmail ? "Yok" : (el("emailInput").value.trim() || "Yok"),
+        city,
+        district,
+        branch,
+        role_title: role,
+        documents: [...state.docs],
+        trial_started_at: Date.now(),
+        used_free_trial: true,
+        pro_active: false,
+        pro_payment_pending: false,
+        pro_payment_method: null,
+        applications_used: 0
+      };
+
+      profile.city = city;
+      profile.district = district;
+      profile.branch = branch;
+      profile.role_title = role;
+      profile.documents = [...state.docs];
+      db.candidates[key] = profile;
+      saveStorage(db);
+
+      state.activeProfile = profile;
+      state.applications = db.applications;
+
+      syncToSupabase("candidates", {
+        full_name: profile.full_name,
+        phone_normalized: profile.phone_normalized,
+        email_status: profile.email_status,
+        city: profile.city,
+        district: profile.district,
+        branch: profile.branch,
+        role_title: profile.role_title,
+        documents: profile.documents,
+        used_free_trial: profile.used_free_trial,
+        pro_active: profile.pro_active,
+        applications_used: profile.applications_used
+      });
+
+      const doneMsg = "Formunuz tamamlandı. Ardından aşağıda yer alan ilgili işlerle ilgili iş başvurusu yapın.";
+      showAlert("ok", doneMsg);
+      speak(doneMsg);
+      renderSession();
+    });
+
+    populateCities();
+    populateBranches();
+    renderDocs();
+  </script>
+</body>
+</html>
