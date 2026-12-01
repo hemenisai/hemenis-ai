@@ -438,7 +438,7 @@
 
   <script>
     const SUPABASE_URL = "https://iugynmtwpvryeaoomiwp.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1Z3lubXR3cHZyeWVhb29taXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MDAwMDAsImV4cCI6MjA4MDA3NjAwMH0.placeholder";
+    const SUPABASE_ANON_KEY = "sb_publishable_OdBLQRLFWzqnAx5IyhXNcQ_edMp_6rp";
 
     const LOCATIONS = {
       "Adana": ["Seyhan", "Yüreğir", "Çukurova", "Sarıçam", "Ceyhan", "Kozan", "İmamoğlu", "Karaisalı", "Karataş", "Pozantı", "Tufanbeyli", "Yumurtalık", "Aladağ", "Feke", "Saimbeyli"],
@@ -800,8 +800,17 @@
       } catch (_) {}
     }
 
+    function hasSupabaseConfig() {
+      return Boolean(
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_ANON_KEY.endsWith("placeholder") &&
+        SUPABASE_ANON_KEY.trim().length > 10
+      );
+    }
+
     async function syncToSupabase(table, payload) {
-      if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.endsWith("placeholder")) return;
+      if (!hasSupabaseConfig()) return;
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
           method: "POST",
@@ -820,9 +829,9 @@
       let merged = [...EXTERNAL_LIVE_CATALOG.filter((j) => j.active)];
       let sourceLabel = "Canlı ilan kaynakları senkronize";
 
-      if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.endsWith("placeholder")) {
+      if (hasSupabaseConfig()) {
         try {
-          const resp = await fetch(`${SUPABASE_URL}/rest/v1/live_jobs?active=eq.true&select=*`, {
+          const resp = await fetch(`${SUPABASE_URL}/rest/v1/employer_jobs?is_active=eq.true&select=*`, {
             headers: {
               "apikey": SUPABASE_ANON_KEY,
               "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
@@ -832,19 +841,19 @@
             const rows = await resp.json();
             if (Array.isArray(rows) && rows.length) {
               const mapped = rows
-                .filter((r) => r.active !== false)
+                .filter((r) => r.is_active !== false)
                 .map((r, idx) => ({
-                  id: r.external_job_id || r.id || `sb-live-${idx}`,
-                  company: r.company_name || r.company || "Onaylı İşveren",
+                  id: r.external_ref || r.id || `sb-job-${idx}`,
+                  company: r.company_name || "Onaylı İşveren",
                   city: r.city,
                   district: r.district || "Merkez",
-                  branch: r.branch,
-                  role: r.role_title || r.role || "Açık Pozisyon",
+                  branch: r.sector || "Depo / Lojistik",
+                  role: r.sub_sector || "Açık Pozisyon",
                   active: true,
                   requiredDocs: Array.isArray(r.required_docs) ? r.required_docs : []
                 }));
               merged = [...mapped, ...merged];
-              sourceLabel = `Canlı akış güncel (${merged.length} aktif ilan)`;
+              sourceLabel = `Supabase canlı akış güncel (${merged.length} aktif ilan)`;
             }
           }
         } catch (_) {
@@ -1110,15 +1119,15 @@
       saveDb(db);
       state.activeProfile = profile;
 
-      syncToSupabase("job_applications", {
-        candidate_phone: profile.phone_normalized,
-        external_job_id: job.id,
-        company_name: job.company,
-        city: job.city,
-        district: job.district,
-        branch: job.branch,
-        application_status: appRecord.status
-      });
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (uuidRegex.test(profile.key) && uuidRegex.test(job.id)) {
+        syncToSupabase("applications_and_selections", {
+          actor_role: "candidate",
+          candidate_id: profile.key,
+          job_id: job.id,
+          feedback_status: "pending"
+        });
+      }
 
       const okMsg = `${job.company} ilanına başvurunuz alındı ve değerlendirmeye iletildi (${profile.applications_used} / ${getQuotaLimit(profile)}).`;
       showAlert("ok", okMsg);
@@ -1594,16 +1603,15 @@
 
       syncToSupabase("candidates", {
         full_name: profile.full_name,
-        phone_normalized: profile.phone_normalized,
-        email_status: profile.email_status,
+        phone: profile.phone_normalized,
         city: profile.city,
         district: profile.district,
-        branch: profile.branch,
-        role_title: profile.role_title,
-        documents: profile.documents,
-        used_free_trial: profile.used_free_trial,
-        pro_active: profile.pro_active,
-        applications_used: profile.applications_used
+        sector: profile.branch,
+        sub_sector: profile.role_title,
+        certificates: profile.documents,
+        source: "platform",
+        is_pro: profile.pro_active,
+        is_active: true
       });
 
       resetCandidateFormInputs(false);
@@ -1785,13 +1793,15 @@
       syncToSupabase("employer_jobs", {
         company_name: jobRecord.company,
         contact_name: jobRecord.contact,
-        phone_digits: jobRecord.phone,
-        contact_email: jobRecord.email,
+        phone: jobRecord.phone,
+        email: jobRecord.email,
         city: jobRecord.city,
         district: jobRecord.district,
-        branch: jobRecord.branch,
-        role_title: jobRecord.role,
-        required_docs: jobRecord.requiredDocs
+        sector: jobRecord.branch,
+        sub_sector: jobRecord.role,
+        required_docs: jobRecord.requiredDocs,
+        source: "platform",
+        is_active: true
       });
 
       const okMsg = `${jobRecord.company} ilanı yayınlandı ve en fazla 5 uygun aday listelendi.`;
