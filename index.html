@@ -829,7 +829,7 @@
     // 1. SUPABASE & YÖNETİCİ AYARLARI
     // =========================================================================
     const SUPABASE_URL = "https://iugynmtwpvryeaoomiwp.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1Z3lubXR3cHZyeWVhb29taXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE4NTY0MzksImV4cCI6MjA3NzQzMjQzOX0.0s2J6o_v2s7n5C4X8m9K1p2L3q4R5s6T7u8V9w0X1y2";
+    const SUPABASE_ANON_KEY = "sb_publishable_OdBLQRLFWzqnAx5IyhXNcQ_edMp_6rp";
     const ADMIN_PHONE_NORM = "5386514284";
     const ADMIN_PASS_KEY = "Hasiyf21390y";
 
@@ -1520,7 +1520,6 @@
         return;
       }
 
-      // Kesin kural: ücret yazılmadıysa alt satıra takılmadan geç ve "Belirtilmemiştir" yaz
       let wageText = "Görüşmede belirleniyor";
       if (wageMode === "custom") {
         wageText = customWage ? customWage : "Belirtilmemiştir";
