@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hemenİş AI v13 (test)</title>
+<title>Hemenİş AI v14 (test)</title>
 <style>
 :root{--bg:#0f1420;--card:#18202f;--line:#2a3550;--tx:#eef2fa;--mu:#9aa7c0;--green:#22b573;--yel:#f2b93b;--red:#e5534b;--blue:#4c8dff}
 *{box-sizing:border-box}
@@ -52,7 +52,7 @@ nav button.on{color:var(--tx);box-shadow:inset 0 3px 0 var(--green)}
 </style>
 </head>
 <body>
-<header><b>Hemenİş AI</b><button id="voice" class="small ghost" type="button">Sesli rehber: Açık</button><span>TEST v13</span></header>
+<header><b>Hemenİş AI</b><button id="voice" class="small ghost" type="button">Sesli rehber: Açık</button><span>TEST v14</span></header>
 <main>
   <section id="tab-cand" class="tabpane on"></section>
   <section id="tab-emp" class="tabpane"></section>
@@ -746,7 +746,7 @@ root.HemenisData={LOCATIONS:LOCATIONS,BRANCHES:BRANCHES,DOCUMENT_TREE:DOCUMENT_T
     const res = await fetch(url, opt);
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
-      throw new Error(`${table} (${res.status}): ${txt.slice(0, 120)}`);
+      throw new Error(`${table} (${res.status}): ${txt.slice(0, 140)}`);
     }
     if (res.status === 204) return null;
     const ct = res.headers.get("content-type") || "";
@@ -869,10 +869,11 @@ root.HemenisData={LOCATIONS:LOCATIONS,BRANCHES:BRANCHES,DOCUMENT_TREE:DOCUMENT_T
         }
       });
       sbSyncNote = `Bulut bağlı (hi_* · ${rows.length} ilan)`;
-      renderLive();
     } catch (err) {
       sbSyncNote = "Bulut uyarısı: " + err.message;
     }
+    renderLive();
+    renderTest();
   }
 
   function boot() {
@@ -1017,7 +1018,7 @@ root.HemenisData={LOCATIONS:LOCATIONS,BRANCHES:BRANCHES,DOCUMENT_TREE:DOCUMENT_T
       }
       btn.className = "save yellow"; btn.textContent = "Kaydedildi ✓"; btn.disabled = true;
       me = { role: "cand", phone: r.phone }; persist();
-      try { await syncCandidateCloud(r.candidate); await logAudit("cand", r.phone, "register_candidate", { city: l.city, district: l.district }); } catch (_) {}
+      try { await syncCandidateCloud(r.candidate); await logAudit("cand", r.phone, "register_candidate", { city: l.city, district: l.district }); sbSyncNote = "Bulut kayıt OK (aday)"; } catch (err) { sbSyncNote = "Bulut hata: " + err.message; msg(m, sbSyncNote, "err"); }
       speak("Kaydınız tamamlandı. İlanlar açılıyor.");
       setTimeout(() => { tab = "live"; renderAll(); }, 700);
     });
@@ -1053,7 +1054,7 @@ root.HemenisData={LOCATIONS:LOCATIONS,BRANCHES:BRANCHES,DOCUMENT_TREE:DOCUMENT_T
         const l = loc.get(); const r = store.registerEmployer({ company: company.get(), contact: contact.get(), phone: phone.get() && normP(phone.get()), email: email.get(), kvkk: kv.get(), city: l.city, district: l.district, device });
         if (!r.ok) { msg(m, r.message, "err"); if (r.code === "DUPLICATE_PHONE") m.append(" ", h("button", { type: "button", class: "link", text: "Giriş yap", on: { click: () => login("emp", normP(phone.get())) } })); return; }
         btn.className = "save yellow"; btn.textContent = "Kaydedildi ✓"; me = { role: "emp", phone: r.phone }; persist();
-        try { await syncEmployerCloud(r.employer); await logAudit("emp", r.phone, "register_employer", { company: r.employer.company }); } catch (_) {}
+        try { await syncEmployerCloud(r.employer); await logAudit("emp", r.phone, "register_employer", { company: r.employer.company }); sbSyncNote = "Bulut kayıt OK (işveren)"; } catch (err) { sbSyncNote = "Bulut hata: " + err.message; msg(m, sbSyncNote, "err"); }
         setTimeout(renderAll, 600);
       });
       root.append(h("div", { class: "form" }, h("h2", { text: "İşveren formu" }), h("div", { class: "muted", text: "İşveren tarafı tamamen ücretsizdir." }), company.el, contact.el, phone.el, email.el, loc.el, kv.el, m, btn), loginBox("emp"));
@@ -1070,7 +1071,7 @@ root.HemenisData={LOCATIONS:LOCATIONS,BRANCHES:BRANCHES,DOCUMENT_TREE:DOCUMENT_T
       const b = br.get(); const r = store.postJob(e.phone, { branch: b.parent, role: b.child, docs: docs.get(), salary: sal.get(), note: note.get() });
       if (!r.ok) { msg(m, r.message, "err"); return; }
       btn.className = "save yellow"; btn.textContent = "Yayında ✓"; persist();
-      try { await syncEmployerCloud(e); await syncJobCloud(r.job); await logAudit("emp", e.phone, "post_job", { jobId: r.job.id, role: r.job.role }); } catch (err) { sbSyncNote = "İlan bulut uyarısı: " + err.message; }
+      try { await syncEmployerCloud(e); await syncJobCloud(r.job); await logAudit("emp", e.phone, "post_job", { jobId: r.job.id, role: r.job.role }); sbSyncNote = "Bulut kayıt OK (ilan)"; } catch (err) { sbSyncNote = "İlan bulut hata: " + err.message; msg(m, sbSyncNote, "err"); }
       setTimeout(() => { tab = "live"; renderAll(); }, 600);
     });
     const list = h("div", {}); renderEmpJobs(list, e);
@@ -1127,7 +1128,7 @@ root.HemenisData={LOCATIONS:LOCATIONS,BRANCHES:BRANCHES,DOCUMENT_TREE:DOCUMENT_T
       const r = store.apply(c.phone, it.id);
       if (!r.ok) { alert(r.message); if (r.code === "NO_QUOTA") renderAll(); return; }
       persist(); btn.className = "small yellow"; btn.textContent = "Başvuruldu ✓"; btn.disabled = true;
-      try { await syncCandidateCloud(c); await syncApplicationCloud(r.application); await logAudit("cand", c.phone, "apply_job", { jobId: it.id }); } catch (_) {}
+      try { await syncCandidateCloud(c); await syncApplicationCloud(r.application); await logAudit("cand", c.phone, "apply_job", { jobId: it.id }); sbSyncNote = "Bulut kayıt OK (başvuru)"; } catch (err) { sbSyncNote = "Başvuru bulut hata: " + err.message; }
       setTimeout(renderLive, 500); speak("Başvurunuz gönderildi.");
     });
     card.append(h("div", { class: "row" }, h("b", { text: it.role }), isExt ? h("span", { class: "pill", text: "Dış ilan" }) : h("span", { class: "pill okp", text: "Onaylı işveren" })),
