@@ -374,7 +374,7 @@
     // Bu anahtar herkese açık olabilir; veriler veritabanındaki kurallarla korunur.
     // Boş bırakılırsa uygulama TEST MODUNDA çalışır: veriler yalnızca o cihazın tarayıcısında tutulur.
     const SUPABASE_URL = "https://iugynmtwpvryeaoomiwp.supabase.co";
-    const SUPABASE_ANON_KEY = "";
+    const SUPABASE_ANON_KEY = "sb_publishable_OdBLQRLFWzqnAx5IyhXNcQ_edMp_6rp";
 
     const REMOTE = Boolean(window.supabase && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes("placeholder"));
     const sb = REMOTE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
