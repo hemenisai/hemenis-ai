@@ -1213,6 +1213,6 @@
       await refreshCandidate();
       renderEmployerDashboard();
     })();
-  </script>
+  </script><script>buildEmail=function(p){var i=$(p+"EmailUser"),m={"ı":"i","İ":"i","I":"i","ş":"s","Ş":"s","ç":"c","Ç":"c","ğ":"g","Ğ":"g","ü":"u","Ü":"u","ö":"o","Ö":"o"},u=String(i.value||"").replace(/[ıİIşŞçÇğĞüÜöÖ]/g,function(c){return m[c]}).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"").toLowerCase(),k=u.indexOf("@");if(k>0&&EMAIL_DOMAINS.indexOf(u.slice(k))>=0){$(p+"EmailDomain").value=u.slice(k);u=u.slice(0,k)}if(i.value!==u)i.value=u;var d=val(p+"EmailDomain"),v=$(p+"EmailPreview"),e="";hideAlert(p+"EmailErr");if(!u&&!d){v.textContent="";setNextHint(p+"EmailNext",false);return""}if(d.charAt(0)=="@"){if(u.indexOf("@")>=0)showAlert(p+"EmailErr","Kullanıcı adına @ yazmayın; uzantıyı listeden seçin.","warn");else e=u+d}else if(d){if(!/^[^@\s]+@[^@\s]+$/.test(u))showAlert(p+"EmailErr","Bu uzantı için önce \"ad@firmaadi\" yazın, sonra uzantıyı seçin.","warn");else e=u+d}var ok=!!e&&/^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/.test(e);if(e&&!ok)showAlert(p+"EmailErr","Kullanıcı adında yalnızca harf, rakam, nokta, alt çizgi ve tire kullanın.","warn");else if(u&&!d)showAlert(p+"EmailErr","Şimdi yandaki listeden uzantıyı seçin.","warn");v.textContent=(u&&d)?"Oluşan e-posta: "+u+d:"";setNextHint(p+"EmailNext",ok);return ok?e:""};</script>
 </body>
 </html>
