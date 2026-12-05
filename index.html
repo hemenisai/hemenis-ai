@@ -2,463 +2,501 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hemenİş AI — Türkiye İş ve İşçi Eşleştirme Portalı</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hemenİş AI — İş ve Eleman Bulma</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <style>
     :root {
-      --bg: #f3f5f8; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #cbd5e1;
+      --bg: #f3f5f8; --card: #fff; --ink: #0f172a; --muted: #5b6475; --line: #d5dbe4;
       --primary: #0f4c81; --primary-dark: #093256; --accent: #eab308;
-      --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
-      --err: #b91c1c; --err-bg: #fee2e2; --radius: 12px;
+      --ok: #15803d; --ok-bg: #dcfce7; --warn: #9a5b06; --warn-bg: #fef3c7;
+      --err: #b91c1c; --err-bg: #fee2e2; --radius: 14px;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--ink); line-height: 1.45; }
+      background: var(--bg); color: var(--ink); line-height: 1.45; font-size: 16px; }
     header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 12px 16px;
-      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
-    .topbar { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
-    .status-icon { width: 16px; height: 16px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; display: inline-block;
-      transition: background-color .25s, transform .25s; }
-    .status-icon.yellow { background: var(--accent); box-shadow: 0 0 0 4px rgba(234,179,8,.35); transform: scale(1.08); }
-    nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    nav.tabs button { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); color: #fff; padding: 8px 12px;
-      border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 14px; }
-    nav.tabs button.active { background: #fff; color: var(--primary-dark); }
-    .mode-banner { max-width: 1180px; margin: 12px auto 0; padding: 0 16px; }
-    .mode-banner div { background: var(--warn-bg); color: var(--warn); border: 1px solid #fcd34d; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
-    main { max-width: 1180px; margin: 16px auto 60px; padding: 0 16px; }
-    .page { display: none; } .page.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 18px;
-      box-shadow: 0 1px 4px rgba(15,23,42,.04); }
-    h2 { margin: 0 0 14px; font-size: 20px; color: var(--primary-dark); }
-    h3 { margin: 16px 0 10px; font-size: 16px; }
-    .row-block { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed #e2e8f0; }
-    .row-block:last-child { border-bottom: none; }
-    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-    input[type="text"], input[type="password"], input[type="email"], select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
-      font-size: 16px; /* iPhone'da odaklanınca yakınlaştırmayı engeller */ background: #fff; color: var(--ink); }
-    select:disabled { background: #f1f5f9; color: #94a3b8; }
-    .inline-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .inline-group > * { flex: 1 1 180px; }
-    .hint-next { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ok); background: var(--ok-bg); padding: 5px 10px; border-radius: 6px; display: none; }
-    .hint-next.show { display: block; }
-    .alert-box { margin-top: 8px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 700; display: none; }
-    .alert-box.show { display: block; }
-    .alert-box.err { background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; }
-    .alert-box.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fcd34d; }
-    .alert-box.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
-    .btn { background: var(--primary); color: #fff; border: none; padding: 11px 18px; border-radius: 9px; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .btn:hover { background: var(--primary-dark); }
-    .btn:disabled { opacity: .6; cursor: default; }
-    .btn.save { background: #16a34a; } .btn.save:hover { background: #15803d; }
-    .btn.secondary { background: #e2e8f0; color: var(--ink); }
-    .btn.warn-btn { background: #b45309; }
-    .btn.small { padding: 6px 12px; font-size: 13px; }
-    .btn.applied { background: var(--accent); color: #422006; }
-    .link-btn { background: none; border: none; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; text-decoration: underline; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge.portal { background: #dbeafe; color: #1e40af; } .badge.web { background: #f1f5f9; color: #334155; }
-    .badge.pending { background: var(--warn-bg); color: var(--warn); } .badge.approved { background: var(--ok-bg); color: var(--ok); }
-    .badge.rejected { background: var(--err-bg); color: var(--err); } .badge.passive { background: #e2e8f0; color: #475569; }
-    .job-item { border: 1px solid var(--line); border-left: 5px solid #22c55e; border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
-    .job-item.web { border-left-color: #94a3b8; }
-    .job-item.applied { border-left-color: var(--accent); background: #fffbeb; }
-    .doc-pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .doc-pill { background: #e2e8f0; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-    .doc-pill button { border: none; background: transparent; font-weight: 800; cursor: pointer; color: var(--err); padding: 0 2px; font-size: 15px; }
-    .triple-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 8px; }
-    .muted { font-size: 13px; color: var(--muted); }
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+    .topbar { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { font-size: 20px; font-weight: 800; cursor: pointer; background: none; border: 0; color: #fff; padding: 0; }
+    .topbar .who { font-size: 13px; opacity: .9; text-align: right; }
+    .testbar { background: var(--warn-bg); color: var(--warn); font-size: 13px; font-weight: 700; text-align: center; padding: 6px 12px; }
+    main { max-width: 640px; margin: 16px auto 40px; padding: 0 16px; }
+    main.wide { max-width: 900px; }
+    .view { display: none; } .view.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+    h1 { font-size: 24px; margin: 6px 0 6px; color: var(--primary-dark); }
+    h2 { margin: 0 0 12px; font-size: 20px; color: var(--primary-dark); }
+    h3 { margin: 4px 0 10px; font-size: 17px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .field { margin-bottom: 16px; }
+    label.lbl { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    input[type=text], input[type=tel], input[type=email], input[type=password], select {
+      width: 100%; padding: 13px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 17px;
+      background: #fff; color: var(--ink); -webkit-appearance: none; appearance: none; }
+    select { background-image: linear-gradient(45deg, transparent 50%, #64748b 50%), linear-gradient(135deg, #64748b 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 32px; }
+    select:disabled { background-color: #f1f5f9; color: #94a3b8; }
+    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    .err-text { color: var(--err); font-size: 14px; font-weight: 600; margin-top: 6px; min-height: 0; }
+    .err-text:empty { display: none; }
+    .btn { display: block; width: 100%; background: var(--primary); color: #fff; border: none; padding: 15px 18px; border-radius: 12px;
+      font-weight: 700; font-size: 17px; cursor: pointer; text-align: center; }
+    .btn:active { transform: scale(.99); }
+    .btn:disabled { opacity: .55; }
+    .btn.green { background: #16a34a; } .btn.light { background: #e8edf3; color: var(--ink); }
+    .btn.red { background: #fff; color: var(--err); border: 1px solid #fca5a5; }
+    .btn.small { display: inline-block; width: auto; padding: 9px 14px; font-size: 15px; border-radius: 10px; }
+    .btn + .btn { margin-top: 10px; }
+    .btn-row { display: flex; gap: 10px; } .btn-row .btn { margin-top: 0; }
+    .link { background: none; border: none; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0; font-size: 15px; text-decoration: underline; }
+    .big-choice { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px;
+      padding: 20px 18px; margin-bottom: 14px; cursor: pointer; color: var(--ink); }
+    .big-choice b { display: block; font-size: 21px; color: var(--primary-dark); }
+    .big-choice span { font-size: 15px; color: var(--muted); }
+    .big-choice:active { border-color: var(--primary); }
+    .alert { padding: 12px 14px; border-radius: 10px; font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .alert.err { background: var(--err-bg); color: var(--err); } .alert.ok { background: var(--ok-bg); color: var(--ok); }
+    .alert.warn { background: var(--warn-bg); color: var(--warn); }
+    .alert:empty { display: none; }
+    .alert { white-space: pre-line; }
+    .steps { display: flex; gap: 6px; margin-bottom: 14px; }
+    .steps i { flex: 1; height: 6px; border-radius: 3px; background: #dbe2ea; }
+    .steps i.on { background: var(--primary); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e3e8ef; padding: 4px; border-radius: 12px; }
+    .tabs button { flex: 1; border: 0; background: transparent; padding: 10px 6px; border-radius: 9px; font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; }
+    .tabs button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .plan { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-weight: 700; font-size: 15px; }
+    .plan.trial { background: #e0f2fe; color: #075985; } .plan.pro { background: var(--ok-bg); color: var(--ok); }
+    .plan.expired { background: var(--warn-bg); color: var(--warn); }
+    .job { background: #fff; border: 1px solid var(--line); border-left: 5px solid #22c55e; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .job.applied { border-left-color: var(--accent); background: #fffbeb; }
+    .job.blocked { border-left-color: #cbd5e1; background: #f8fafc; color: #64748b; }
+    .job .t { font-size: 18px; font-weight: 800; }
+    .job .s { font-size: 15px; color: var(--muted); margin: 2px 0 8px; }
+    .job .d { font-size: 14px; margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .badge.wait { background: #e2e8f0; color: #334155; } .badge.yes { background: var(--ok-bg); color: var(--ok); }
+    .badge.no { background: var(--err-bg); color: var(--err); } .badge.off { background: #e2e8f0; color: #64748b; }
+    .badge.pend { background: var(--warn-bg); color: var(--warn); }
+    .row { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 15px; background: #fff; }
+    .row .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; font-size: 15px; }
+    .kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; word-break: break-word; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; padding: 4px 0; }
+    .check input { width: 22px; height: 22px; flex: 0 0 22px; margin: 0; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .stats div { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 13px; }
-    .stats strong { display: block; font-size: 20px; color: var(--primary-dark); }
-    .list-row { padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
-    .list-row .actions { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120px); max-width: 92vw; z-index: 100;
-      padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.2); transition: transform .25s; }
+    .stats div { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 13px; }
+    .stats strong { display: block; font-size: 22px; color: var(--primary-dark); }
+    /* Akıllı seçim kutusu */
+    .pk-sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 2px solid #86efac; background: #f0fdf4;
+      border-radius: 10px; padding: 12px; font-weight: 700; }
+    .pk-sel small { display: block; font-weight: 500; color: var(--muted); }
+    .pk-list { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; max-height: 320px; overflow-y: auto; background: #fff; }
+    .pk-list:empty { display: none; }
+    .pk-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff;
+      border: 0; border-bottom: 1px solid #eef2f6; padding: 13px 12px; font-size: 16px; color: var(--ink); cursor: pointer; }
+    .pk-item:last-child { border-bottom: 0; }
+    .pk-item small { color: var(--muted); font-size: 14px; }
+    .pk-item.on { background: #eff6ff; font-weight: 700; }
+    .pk-item .tick { width: 22px; height: 22px; border: 2px solid #94a3b8; border-radius: 6px; flex: 0 0 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+    .pk-item.on .tick { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .pk-head { padding: 10px 12px; font-size: 14px; font-weight: 700; color: var(--muted); background: #f8fafc; border-bottom: 1px solid #eef2f6; }
+    .pk-back { color: var(--primary); font-weight: 700; }
+    .pk-add { padding: 12px; font-size: 15px; }
+    .pk-msg { font-size: 14px; font-weight: 600; margin-top: 6px; }
+    .pk-msg.ok { color: var(--ok); } .pk-msg.err { color: var(--err); }
+    .pk-msg:empty { display: none; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chips:empty { display: none; }
+    .chip { background: #e0e7ff; color: #1e3a8a; padding: 6px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .chip button { border: 0; background: transparent; color: #1e3a8a; font-size: 17px; font-weight: 800; padding: 0 2px; cursor: pointer; line-height: 1; }
+    /* E-posta öneri listesi */
+    .em-wrap { position: relative; }
+    .em-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15,23,42,.14); margin-top: 4px; overflow: hidden; }
+    .em-list:empty { display: none; }
+    .em-list button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eef2f6; background: #fff; padding: 13px 12px; font-size: 16px; color: var(--ink); cursor: pointer; }
+    .em-list button:last-child { border-bottom: 0; }
+    /* Pencere */
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 90; display: none; align-items: flex-end; justify-content: center; }
+    .modal.show { display: flex; }
+    .modal .box { background: #fff; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 20px 18px 28px; }
+    @media (min-width: 600px) { .modal { align-items: center; } .modal .box { border-radius: 18px; } }
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(140px); width: max-content; max-width: 92vw; z-index: 100;
+      padding: 13px 16px; border-radius: 12px; font-weight: 700; font-size: 15px; box-shadow: 0 6px 20px rgba(0,0,0,.2); transition: transform .25s; }
     .toast.show { transform: translateX(-50%) translateY(0); }
-    .toast.ok { background: #14532d; color: #fff; } .toast.warn { background: #78350f; color: #fff; } .toast.err { background: #7f1d1d; color: #fff; }
+    .toast.ok { background: #14532d; color: #fff; } .toast.err { background: #7f1d1d; color: #fff; }
+    footer { text-align: center; padding: 10px 16px 30px; font-size: 13px; color: var(--muted); }
+    .hr { height: 1px; background: #e2e8f0; margin: 16px 0; }
   </style>
 </head>
 <body>
   <header>
     <div class="topbar">
-      <div class="brand">
-        <span id="candStatusIcon" class="status-icon" title="Aday durumu"></span>
-        <span>Hemenİş AI</span>
-      </div>
-      <nav class="tabs" aria-label="Ana Sayfalar">
-        <button id="tab-candidate" class="active" onclick="switchPage('candidate')">Aday</button>
-        <button id="tab-employer" onclick="switchPage('employer')">İşveren</button>
-        <button id="tab-jobs" onclick="switchPage('jobs')">İlanlar</button>
-        <button id="tab-admin" onclick="switchPage('admin')">Yönetici</button>
-      </nav>
+      <button class="brand" onclick="goHome()">Hemenİş AI</button>
+      <div class="who" id="who"></div>
     </div>
   </header>
+  <div class="testbar" id="testbar">Test sürümü: SMS kodu her zaman 001 • Ödemeler gerçek değildir</div>
 
-  <div id="modeBanner" class="mode-banner" style="display:none;"><div></div></div>
+  <main id="main">
+    <!-- ============ GİRİŞ EKRANI ============ -->
+    <section class="view active" id="v-home">
+      <h1>Hoş geldiniz 👋</h1>
+      <p class="muted" style="margin-bottom:18px">Size uygun işi veya elemanı hızlıca bulun.</p>
+      <button class="big-choice" id="btnSeeker" onclick="startLogin('candidate')"><b>🔎 İş Arıyorum</b><span>Bilgilerinizi girin, size uygun ilanlara başvurun.</span></button>
+      <button class="big-choice" id="btnEmployer" onclick="startLogin('employer')"><b>🏢 Eleman Arıyorum</b><span>İlan verin, başvuranları görün.</span></button>
+      <div class="muted" style="text-align:center;margin-top:8px"><button class="link" onclick="openKvkk()">KVKK Aydınlatma Metni</button></div>
+    </section>
 
-  <main>
-    <!-- ================= 1. ADAY SAYFASI ================= -->
-    <section id="page-candidate" class="page active">
+    <!-- ============ TELEFON + KOD ============ -->
+    <section class="view" id="v-login">
       <div class="card">
-        <h2>Aday Başvuru ve Profil Formu</h2>
-
-        <div class="row-block">
-          <label for="candName">Ad ve Soyad</label>
-          <input id="candName" type="text" autocomplete="name" placeholder="Örn: Mehmet Kaya" oninput="onCandNameChange()" onblur="fixNameField('candName')" />
-          <div id="candNameNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label for="candBirth">Doğum Tarihi (GG.AA.YYYY)</label>
-          <input id="candBirth" type="text" inputmode="numeric" placeholder="GG.AA.YYYY" oninput="onCandBirthChange()" />
-          <div id="candBirthNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-          <div id="candBirthErr" class="alert-box err"></div>
-        </div>
-
-        <div class="row-block">
-          <label for="candPhone">Cep Telefonu (Yalnızca 10 Rakam GSM — (5XX) XXX XX XX)</label>
-          <input id="candPhone" type="text" inputmode="numeric" autocomplete="tel" placeholder="(5XX) XXX XX XX" oninput="onCandPhoneChange()" />
-          <div id="candPhoneNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-          <div id="candPhoneErr" class="alert-box err"></div>
-        </div>
-
-        <div class="row-block">
-          <label for="candEmailUser">E-posta Adresi (Önce kullanıcı adı yazın, ardından açılır listeden uzantı seçin)</label>
-          <div class="inline-group">
-            <input id="candEmailUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="kullanici.adi" oninput="onEmailChange('cand')" />
-            <select id="candEmailDomain" onchange="onEmailChange('cand')"></select>
+        <h2 id="loginTitle">Giriş</h2>
+        <div id="loginAlert" class="alert"></div>
+        <div id="loginStep1">
+          <div class="field">
+            <label class="lbl" for="loginPhone">Cep Telefonu</label>
+            <input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(5XX) XXX XX XX" />
+            <div class="err-text" id="loginPhoneErr"></div>
           </div>
-          <div id="candEmailPreview" class="muted" style="margin-top:6px;"></div>
-          <div id="candEmailErr" class="alert-box warn"></div>
-          <div id="candEmailNext" class="hint-next">Lütfen bir alt satıra geçin</div>
+          <button class="btn" id="btnSendCode" onclick="sendCode()">Kod Gönder</button>
         </div>
-
-        <div class="row-block">
-          <label>İl ve İlçe</label>
-          <div class="inline-group">
-            <select id="candCity" onchange="onCityChange('cand')"></select>
-            <select id="candDistrict" onchange="onDistrictChange('cand')"></select>
+        <div id="loginStep2" style="display:none">
+          <p class="muted" id="codeInfo"></p>
+          <div class="field">
+            <label class="lbl" for="loginCode">Doğrulama Kodu</label>
+            <input id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Kodu yazın" />
           </div>
-          <div id="candLocNext" class="hint-next">Lütfen bir alt satıra geçin</div>
+          <button class="btn green" id="btnVerify" onclick="verifyCode()">Giriş Yap</button>
+          <div style="margin-top:14px;text-align:center"><button class="link" onclick="loginBack()">Numarayı değiştir</button></div>
         </div>
-
-        <div class="row-block">
-          <label>İş Kolu ve Alt Branş / Çalışan Grubu</label>
-          <div class="inline-group">
-            <select id="candSector" onchange="onSectorChange('cand')"></select>
-            <select id="candSubBranch" onchange="onSubBranchChange('cand')"></select>
-          </div>
-          <div class="inline-group" style="margin-top:8px;">
-            <input id="candCustomSector" type="text" placeholder="Listede yoksa yeni iş kolu / branş yazın..." />
-            <button type="button" class="btn secondary small" onclick="proposeSectorItem('cand')">Listeye / Onaya Öner</button>
-          </div>
-          <div class="muted" style="margin-top:4px;">İş kolu seçiliyken yazarsanız alt branş, seçili değilken yeni iş kolu olarak önerilir.</div>
-          <div id="candSectorAlert" class="alert-box"></div>
-          <div id="candSectorNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label>Belgelerim (Standart Belgeler, Ehliyet M–G, SRC 1–5 veya Belgem Yok)</label>
-          <div class="inline-group">
-            <select id="candDocMain" onchange="onDocMainChange('cand')"></select>
-            <select id="candDocSub" style="display:none;"></select>
-            <button type="button" class="btn secondary small" onclick="addSelectedDoc('cand')">Belge Ekle</button>
-          </div>
-          <div class="inline-group" style="margin-top:8px;">
-            <input id="candCustomDoc" type="text" placeholder="Listede olmayan belgeyi yazın..." />
-            <button type="button" class="btn secondary small" onclick="proposeDoc('cand')">Özel Belge Öner</button>
-          </div>
-          <label style="margin-top:10px; font-weight:600; display:inline-flex; align-items:center; gap:8px;">
-            <input id="candNoDoc" type="checkbox" onchange="onCandNoDocChange()" />
-            <span>Belgem yok</span>
-          </label>
-          <div id="candDocList" class="doc-pill-list"></div>
-          <div id="candDocAlert" class="alert-box"></div>
-          <div id="candDocNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label style="font-weight:600; display:flex; align-items:flex-start; gap:8px;">
-            <input id="candKvkk" type="checkbox" onchange="setNextHint('candKvkkNext', this.checked)" />
-            <span><strong>KVKK Aydınlatma Metni:</strong> Kişisel verilerimin iş ve işçi eşleştirme amacıyla işlenmesini kabul ediyorum.</span>
-          </label>
-          <div id="candKvkkNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div id="candSubmitAlert" class="alert-box"></div>
-
-        <div class="inline-group" style="margin-top:14px;">
-          <button id="candSaveBtn" type="button" class="btn save" onclick="saveCandidateAndGoJobs()">Kaydet ve İlanları Gör</button>
-          <button type="button" class="btn secondary" onclick="refreshCandidate()">Başvurularımı Güncelle</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Başvurduğum İlanlar ve Canlı İşveren Dönüşleri</h3>
-        <div id="candMembershipSummary" class="muted" style="margin-bottom:10px;"></div>
-        <div id="candApplicationsBox">Henüz başvuru kaydı bulunmuyor.</div>
       </div>
     </section>
 
-    <!-- ================= 2. İŞVEREN SAYFASI ================= -->
-    <section id="page-employer" class="page">
+    <!-- ============ ADAY FORMU (4 ADIM) ============ -->
+    <section class="view" id="v-cform">
       <div class="card">
-        <h2>İşveren İlan Verme Formu</h2>
-        <div class="alert-box ok show" style="margin-bottom:14px;">
-          Ücretsiz İlan Hakkı: 15 gün boyunca geçerli 5 ücretsiz ilan hakkınız bulunmaktadır. İlanlar İlanlar sayfasında en üstte ve sayfanızın en altında görünür.
-        </div>
+        <div class="steps" id="cSteps"><i></i><i></i><i></i><i></i></div>
+        <div class="muted" id="cStepLabel" style="margin-bottom:6px"></div>
 
-        <div class="row-block">
-          <label for="empCompany">Firma İsmi</label>
-          <input id="empCompany" type="text" placeholder="Örn: Marmara Zeytin ve Gıda A.Ş." oninput="setNextHint('empCompanyNext', this.value.trim().length >= 2)" onblur="fixNameField('empCompany')" />
-          <div id="empCompanyNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label for="empContact">Yetkili Kişi / Ad Soyad</label>
-          <input id="empContact" type="text" placeholder="Örn: Ahmet Demir" oninput="setNextHint('empContactNext', wordCount(this.value) >= 2)" onblur="fixNameField('empContact')" />
-          <div id="empContactNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label for="empPhone">İletişim Telefonu (10 Rakam GSM 5XX... veya Sabit Hat Alan Kodu + 7 Hane)</label>
-          <input id="empPhone" type="text" inputmode="numeric" placeholder="(5XX) XXX XX XX veya (224) XXX XX XX" oninput="onEmpPhoneChange()" />
-          <div id="empPhoneNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-          <div id="empPhoneErr" class="alert-box err"></div>
-        </div>
-
-        <div class="row-block">
-          <label for="empEmailUser">E-posta Adresi (Önce kullanıcı adı yazın, ardından uzantı seçin)</label>
-          <div class="inline-group">
-            <input id="empEmailUser" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="iletisim" oninput="onEmailChange('emp')" />
-            <select id="empEmailDomain" onchange="onEmailChange('emp')"></select>
+        <div class="cstep" data-step="1">
+          <h2>Bilgileriniz</h2>
+          <div class="field">
+            <label class="lbl" for="cName">Ad Soyad</label>
+            <input id="cName" type="text" autocomplete="name" placeholder="Örn: Ahmet Yılmaz" />
           </div>
-          <div id="empEmailPreview" class="muted" style="margin-top:6px;"></div>
-          <div id="empEmailErr" class="alert-box warn"></div>
-          <div id="empEmailNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label>İl ve İlçe</label>
-          <div class="inline-group">
-            <select id="empCity" onchange="onCityChange('emp')"></select>
-            <select id="empDistrict" onchange="onDistrictChange('emp')"></select>
+          <div class="field">
+            <label class="lbl" for="cBirth">Doğum Tarihi</label>
+            <input id="cBirth" type="text" inputmode="numeric" placeholder="GG.AA.YYYY" maxlength="10" />
+            <div class="err-text" id="cBirthErr"></div>
           </div>
-          <div id="empLocNext" class="hint-next">Lütfen bir alt satıra geçin</div>
-        </div>
-
-        <div class="row-block">
-          <label>İş Kolu ve Aranan Pozisyon / Alt Branş</label>
-          <div class="inline-group">
-            <select id="empSector" onchange="onSectorChange('emp')"></select>
-            <select id="empSubBranch" onchange="onSubBranchChange('emp')"></select>
+          <div class="field">
+            <label class="lbl" for="cEmail">E-posta</label>
+            <div class="em-wrap"><input id="cEmail" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Örn: ahmet.yilmaz" /><div class="em-list" id="cEmailList"></div></div>
+            <div class="muted" style="margin-top:4px">Adınızı yazın, alttaki listeden uzantıyı seçin.</div>
+            <div class="err-text" id="cEmailErr"></div>
           </div>
-          <div class="inline-group" style="margin-top:8px;">
-            <input id="empCustomSector" type="text" placeholder="Listede yoksa yeni iş kolu / pozisyon yazın..." />
-            <button type="button" class="btn secondary small" onclick="proposeSectorItem('emp')">Listeye / Onaya Öner</button>
+          <div class="field">
+            <label class="lbl" for="cEdu">Eğitim Durumu</label>
+            <select id="cEdu"></select>
           </div>
-          <div id="empSectorAlert" class="alert-box"></div>
-          <div id="empSectorNext" class="hint-next">Lütfen bir alt satıra geçin</div>
         </div>
 
-        <div class="row-block">
-          <label>Aranan Belgeler</label>
-          <div class="triple-row">
-            <select id="empDocMain" onchange="onDocMainChange('emp')"></select>
-            <select id="empDocSub" disabled></select>
-            <div class="inline-group">
-              <input id="empCustomDoc" type="text" placeholder="Listede yoksa belge adını yazın..." />
-            </div>
-          </div>
-          <button type="button" class="btn secondary small" onclick="addEmployerDoc()">Belge Ekle</button>
-          <div id="empDocList" class="doc-pill-list"></div>
-          <div id="empDocAlert" class="alert-box"></div>
-          <div id="empDocNext" class="hint-next">Lütfen bir alt satıra geçin</div>
+        <div class="cstep" data-step="2">
+          <h2>Nerede çalışmak istersiniz?</h2>
+          <div class="field"><label class="lbl" for="cCity">İl</label><select id="cCity"></select></div>
+          <div class="field"><label class="lbl" for="cDistrict">İlçe</label><select id="cDistrict" disabled></select></div>
         </div>
 
-        <div class="row-block">
-          <label for="empWage">Ücret Bilgisi</label>
-          <input id="empWage" type="text" placeholder="Örn: Asgari Ücret + Yol + Yemek / Görüşmede Belirlenecek" oninput="setNextHint('empWageNext', this.value.trim().length > 0)" />
-          <div id="empWageNext" class="hint-next">Lütfen bir alt satıra geçin</div>
+        <div class="cstep" data-step="3">
+          <h2>Ne iş yapıyorsunuz?</h2>
+          <p class="muted">Meslek arayın veya listeden seçin.</p>
+          <div id="cJobPicker"></div>
         </div>
 
-        <div class="row-block">
-          <label style="font-weight:600; display:flex; align-items:flex-start; gap:8px;">
-            <input id="empKvkk" type="checkbox" />
-            <span><strong>KVKK Onayı:</strong> İşveren ilan bilgilerimin iş arayanlarla paylaşılmasını ve mevzuata uygun işlenmesini onaylıyorum.</span>
-          </label>
+        <div class="cstep" data-step="4">
+          <h2>Belgelerim</h2>
+          <p class="muted">Sahip olduğunuz belgeleri seçin (birden fazla olabilir).</p>
+          <label class="check" style="margin-bottom:10px"><input type="checkbox" id="cNoDoc" /> <span><b>Belgem yok</b></span></label>
+          <div id="cDocPicker"></div>
+          <div class="hr"></div>
+          <label class="check"><input type="checkbox" id="cKvkk" /> <span><button class="link" onclick="openKvkk()" type="button">KVKK Aydınlatma Metni</button>'ni okudum, onaylıyorum.</span></label>
         </div>
 
-        <div id="empSubmitAlert" class="alert-box"></div>
-        <div style="margin-top:14px;">
-          <button id="empPublishBtn" type="button" class="btn save" onclick="publishEmployerJob()">İlan Ver</button>
+        <div id="cFormAlert" class="alert err" style="margin-top:12px"></div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn light" id="cBack" onclick="cStep(-1)">Geri</button>
+          <button class="btn" id="cNext" onclick="cStep(1)">İleri</button>
         </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Yayınladığım İlanlar ve Başvurular (İşveren Paneli)</h3>
-        <div id="empSessionInfo" class="muted" style="margin-bottom:10px;"></div>
-        <div id="empMyJobsBox">Henüz yayınlanmış ilanınız bulunmuyor.</div>
       </div>
     </section>
 
-    <!-- ================= 3. İLANLAR SAYFASI ================= -->
-    <section id="page-jobs" class="page">
-      <div class="card">
-        <h2>Aktif İş İlanları</h2>
-        <div id="jobsMembershipBar" class="alert-box" style="margin-bottom:12px;"></div>
-        <div id="jobsProUpgradeBox" class="alert-box warn" style="margin-bottom:12px;">
-          <div>Devam etmek için <strong>Pro (49 TL / 1 Ay — 10 Başvuru Hakkı)</strong> üyeliğini başlatın.</div>
-          <div class="inline-group" style="margin-top:8px;">
-            <select id="proMethod">
-              <option value="kart">Kredi / Banka Kartı (test)</option>
-              <option value="iban">IBAN / Havale (test)</option>
-            </select>
-            <button id="proBtn" type="button" class="btn warn-btn small" onclick="requestPro()">Pro 49 TL Talebi Oluştur</button>
-          </div>
-          <div id="proPendingNote" style="margin-top:8px;"></div>
-        </div>
-        <div id="jobsFilterInfo" class="muted" style="margin-bottom:12px;"></div>
-        <div id="jobsFeedBox"></div>
+    <!-- ============ ADAY PANELİ ============ -->
+    <section class="view" id="v-cpanel">
+      <div id="cPlan" class="plan"></div>
+      <div id="cProBox"></div>
+      <div class="tabs" id="cTabs">
+        <button data-t="jobs" class="on" onclick="cTab('jobs')">İlanlar</button>
+        <button data-t="apps" onclick="cTab('apps')">Başvurularım</button>
+        <button data-t="prof" onclick="cTab('prof')">Profilim</button>
+      </div>
+      <div class="ctab" data-t="jobs"><div id="cJobsHead" class="muted" style="margin-bottom:10px"></div><div id="cJobs"></div></div>
+      <div class="ctab" data-t="apps" style="display:none"><button class="btn light small" style="margin-bottom:10px" onclick="refreshCandidate()">↻ Yenile</button><div id="cApps"></div></div>
+      <div class="ctab" data-t="prof" style="display:none">
+        <div class="card"><dl class="kv" id="cProfile"></dl></div>
+        <button class="btn light" onclick="editCandidate()">Bilgilerimi Düzenle</button>
+        <button class="btn light" onclick="logout('candidate')">Çıkış Yap</button>
+        <button class="btn red" onclick="deleteAccount('candidate')">Hesabımı Sil</button>
       </div>
     </section>
 
-    <!-- ================= 4. YÖNETİCİ SAYFASI ================= -->
-    <section id="page-admin" class="page">
-      <div id="adminLoginCard" class="card">
+    <!-- ============ İŞVEREN: FİRMA BİLGİLERİ ============ -->
+    <section class="view" id="v-eform">
+      <div class="card">
+        <h2>Firma Bilgileri</h2>
+        <div class="field"><label class="lbl" for="eCompany">Firma Adı</label><input id="eCompany" type="text" placeholder="Örn: Marmara Gıda A.Ş." /></div>
+        <div class="field"><label class="lbl" for="eContact">Yetkili Kişi</label><input id="eContact" type="text" autocomplete="name" placeholder="Örn: Ahmet Demir" /></div>
+        <div class="field">
+          <label class="lbl" for="eContactPhone">Telefon <span class="muted">(adaylar bu numarayı arar)</span></label>
+          <input id="eContactPhone" type="tel" inputmode="numeric" placeholder="5XX XXX XX XX veya 224 XXX XX XX" />
+          <div class="err-text" id="eContactPhoneErr"></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="eEmail">E-posta</label>
+          <div class="em-wrap"><input id="eEmail" type="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Örn: info.firma" /><div class="em-list" id="eEmailList"></div></div>
+          <div class="err-text" id="eEmailErr"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="eKvkk" /> <span><button class="link" onclick="openKvkk()" type="button">KVKK Aydınlatma Metni</button>'ni okudum, onaylıyorum.</span></label>
+        <div id="eFormAlert" class="alert err" style="margin-top:12px"></div>
+        <button class="btn green" id="btnSaveEmp" style="margin-top:8px" onclick="saveEmployer()">Kaydet</button>
+      </div>
+    </section>
+
+    <!-- ============ İŞVEREN PANELİ ============ -->
+    <section class="view" id="v-epanel">
+      <div class="tabs" id="eTabs">
+        <button data-t="new" class="on" onclick="eTab('new')">Yeni İlan</button>
+        <button data-t="mine" onclick="eTab('mine')">İlanlarım</button>
+        <button data-t="firm" onclick="eTab('firm')">Firma</button>
+      </div>
+      <div class="etab" data-t="new">
+        <div id="eQuota" class="plan trial"></div>
+        <div class="card">
+          <h2>İlan Bilgileri</h2>
+          <div class="field"><label class="lbl" for="jCity">İl</label><select id="jCity"></select></div>
+          <div class="field"><label class="lbl" for="jDistrict">İlçe</label><select id="jDistrict" disabled></select></div>
+          <div class="field"><label class="lbl">Aranan Meslek</label><div id="jJobPicker"></div></div>
+          <div class="field"><label class="lbl">Aranan Belgeler</label>
+            <p class="muted" id="jDocNote">Seçmezseniz: belge şartı yok.</p>
+            <div id="jDocPicker"></div></div>
+          <div class="field"><label class="lbl" for="jWage">Ücret <span class="muted">(isteğe bağlı)</span></label>
+            <input id="jWage" type="text" maxlength="120" placeholder="Örn: Asgari ücret + yol + yemek" />
+            <div class="muted" style="margin-top:4px">Boş bırakılırsa: Görüşmede belirlenecek</div></div>
+          <div id="jAlert" class="alert err"></div>
+          <button class="btn green" id="btnPostJob" onclick="postJob()">İlanı Yayınla</button>
+        </div>
+      </div>
+      <div class="etab" data-t="mine" style="display:none"><div id="eJobs"></div></div>
+      <div class="etab" data-t="firm" style="display:none">
+        <div class="card"><dl class="kv" id="eProfile"></dl></div>
+        <button class="btn light" onclick="editEmployer()">Firma Bilgilerini Düzenle</button>
+        <button class="btn light" onclick="logout('employer')">Çıkış Yap</button>
+        <button class="btn red" onclick="deleteAccount('employer')">Hesabımı Sil</button>
+      </div>
+    </section>
+
+    <!-- ============ YÖNETİCİ ============ -->
+    <section class="view" id="v-alogin">
+      <div class="card">
         <h2>Yönetici Girişi</h2>
-        <div id="adminLocalNote" class="alert-box warn" style="margin-bottom:12px;"></div>
-        <div class="row-block">
-          <label for="adminPhone">Yönetici Telefon Numarası</label>
-          <input id="adminPhone" type="text" inputmode="numeric" placeholder="05XX XXX XX XX" autocomplete="off" />
-        </div>
-        <div class="row-block">
-          <label for="adminPass">Yönetici Şifresi</label>
-          <input id="adminPass" type="password" placeholder="••••••••••" autocomplete="off" />
-        </div>
-        <div id="adminLoginErr" class="alert-box err"></div>
-        <button type="button" class="btn" onclick="loginAdmin()">Yönetici Paneline Gir</button>
+        <div id="aLoginAlert" class="alert err"></div>
+        <div class="field"><label class="lbl" for="aPhone">Telefon</label><input id="aPhone" type="tel" inputmode="numeric" /></div>
+        <div class="field"><label class="lbl" for="aPass">Şifre</label><input id="aPass" type="password" autocomplete="current-password" /></div>
+        <button class="btn" id="btnAdminLogin" onclick="adminLogin()">Giriş Yap</button>
       </div>
+    </section>
 
-      <div id="adminPanelCard" class="card" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <h2 style="margin:0;">Yönetici Kontrol Paneli</h2>
-          <div class="inline-group" style="flex:0 0 auto;">
-            <button type="button" class="btn secondary small" onclick="renderAdmin()">Yenile</button>
-            <button type="button" class="btn secondary small" onclick="logoutAdmin()">Çıkış Yap</button>
-          </div>
-        </div>
-        <div id="adminStats" class="stats" style="margin-top:14px;"></div>
-        <h3>Pro 49 TL Ödeme Onayları</h3>
-        <div id="adminProBox"></div>
-        <h3>Özel İş Kolu / Branş / Belge Onay Kuyruğu</h3>
-        <div id="adminApprovalsBox"></div>
-        <h3>Denetim ve Otomasyon Kayıtları (son 50)</h3>
-        <div id="adminAuditBox"></div>
-        <div id="adminResetBox" style="display:none; margin-top:16px;">
-          <button type="button" class="btn warn-btn small" onclick="resetTestData()">Test Verilerini Sıfırla</button>
-        </div>
+    <section class="view" id="v-apanel">
+      <div class="tabs" id="aTabs">
+        <button data-t="sum" class="on" onclick="aTab('sum')">Özet</button>
+        <button data-t="find" onclick="aTab('find')">Arama</button>
+        <button data-t="log" onclick="aTab('log')">Kayıtlar</button>
       </div>
+      <div class="atab" data-t="sum">
+        <div class="card"><h3>Genel Durum</h3><div class="stats" id="aStats"></div></div>
+        <div class="card"><h3>Onay Bekleyen Havaleler</h3><div id="aPay"></div></div>
+        <div class="card"><h3>Onay Bekleyen Yeni Seçenekler</h3><div id="aDictPend"></div></div>
+        <div class="card"><h3>Son Onaylananlar</h3><div id="aDictRecent"></div></div>
+      </div>
+      <div class="atab" data-t="find" style="display:none">
+        <div class="card">
+          <div class="field"><label class="lbl" for="aQ">Ad, firma veya telefon</label><input id="aQ" type="text" /></div>
+          <button class="btn" onclick="adminSearch()">Ara</button>
+        </div>
+        <div id="aFind"></div>
+      </div>
+      <div class="atab" data-t="log" style="display:none"><div class="card" id="aLog"></div></div>
+      <button class="btn light" onclick="adminLogout()">Çıkış Yap</button>
     </section>
   </main>
+
+  <footer><button class="link" style="font-size:13px;color:#64748b" onclick="openAdmin()">Yönetici girişi</button></footer>
+
+  <!-- KVKK penceresi -->
+  <div class="modal" id="mKvkk" onclick="if(event.target===this)closeModal('mKvkk')">
+    <div class="box">
+      <h2>KVKK Aydınlatma Metni</h2>
+      <p>Hemenİş AI olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında kişisel verilerinizi aşağıda açıklanan amaçlarla işliyoruz.</p>
+      <p><b>İşlenen veriler:</b> Ad soyad, doğum tarihi, telefon, e-posta, eğitim durumu, il/ilçe, meslek ve belge bilgileri; işverenler için firma ve yetkili bilgileri.</p>
+      <p><b>Amaç:</b> İş arayanlar ile işverenleri eşleştirmek, başvuruları işverene iletmek, üyelik ve kötüye kullanım kontrolü yapmak.</p>
+      <p><b>Paylaşım:</b> Aday bilgileri yalnızca başvurduğu ilanın sahibi işverenle paylaşılır. Veriler yurt içi/yurt dışı sunucularda güvenli şekilde saklanır.</p>
+      <p><b>Haklarınız:</b> Verilerinize erişme, düzeltme ve silme hakkınız vardır. “Hesabımı Sil” ile bilgilerinizi istediğiniz zaman silebilirsiniz.</p>
+      <button class="btn" onclick="closeModal('mKvkk')">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Test kart ödemesi penceresi -->
+  <div class="modal" id="mCard" onclick="if(event.target===this)closeModal('mCard')">
+    <div class="box">
+      <h2>Kartla Öde — 49 TL</h2>
+      <div class="alert warn">Test modu: Kartınızdan para çekilmez. Kart bilgisi hiçbir yere gönderilmez ve kaydedilmez.</div>
+      <div class="field"><label class="lbl" for="kNo">Kart Numarası</label><input id="kNo" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19" /></div>
+      <div class="btn-row">
+        <div class="field" style="flex:1"><label class="lbl" for="kExp">Son Kullanma</label><input id="kExp" type="text" inputmode="numeric" autocomplete="off" placeholder="AA/YY" maxlength="5" /></div>
+        <div class="field" style="flex:1"><label class="lbl" for="kCvv">CVV</label><input id="kCvv" type="text" inputmode="numeric" autocomplete="off" placeholder="000" maxlength="3" /></div>
+      </div>
+      <div id="kAlert" class="alert err"></div>
+      <button class="btn green" id="btnPayCard" onclick="payCard()">Öde</button>
+      <button class="btn light" onclick="closeModal('mCard')">Vazgeç</button>
+    </div>
+  </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    // ==================== YAPILANDIRMA ====================
-    // Supabase > Project Settings > API bölümündeki "anon public" (veya "publishable") anahtarı buraya yapıştırın.
-    // Bu anahtar herkese açık olabilir; veriler veritabanındaki kurallarla korunur.
-    // Boş bırakılırsa uygulama TEST MODUNDA çalışır: veriler yalnızca o cihazın tarayıcısında tutulur.
+    "use strict";
+    // ================== AYARLAR ==================
     const SUPABASE_URL = "https://iugynmtwpvryeaoomiwp.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_OdBLQRLFWzqnAx5IyhXNcQ_edMp_6rp";
+    const SUPABASE_KEY = "sb_publishable_OdBLQRLFWzqnAx5IyhXNcQ_edMp_6rp"; // yalnızca herkese açık anahtar
+    const IBAN_TEXT = "Test modu — havale bilgileri daha sonra eklenecek.";
+    const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    const REMOTE = Boolean(window.supabase && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes("placeholder"));
-    const sb = REMOTE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-    const RULES = { TRIAL_DAYS: 3, TRIAL_MAX_APPS: 5, PRO_DAYS: 30, PRO_MAX_APPS: 10, EMP_MAX_ADS: 5, EMP_DAYS: 15 };
-    const RESPONSES = ["Beklemede / İnceleniyor", "Olumlu", "Olumsuz"];
-
-    // ==================== VERİ SÖZLÜĞÜ ====================
-    const EMAIL_DOMAINS = ["@gmail.com", "@hotmail.com", "@outlook.com", "@icloud.com", "@yahoo.com", "@yandex.com",
-      ".com", ".com.tr", ".net", ".net.tr", ".org.tr", ".gov.tr", ".edu.tr"];
-
+    // ================== SABİT LİSTELER ==================
     const TR_PLACES = "Adana:Aladağ,Ceyhan,Çukurova,Feke,İmamoğlu,Karaisalı,Karataş,Kozan,Pozantı,Saimbeyli,Sarıçam,Seyhan,Tufanbeyli,Yumurtalık,Yüreğir;Adıyaman:Besni,Çelikhan,Gerger,Gölbaşı,Kahta,Merkez,Samsat,Sincik,Tut;Afyonkarahisar:Başmakçı,Bayat,Bolvadin,Çay,Çobanlar,Dazkırı,Dinar,Emirdağ,Evciler,Hocalar,İhsaniye,İscehisar,Kızılören,Merkez,Sandıklı,Sinanpaşa,Sultandağı,Şuhut;Ağrı:Diyadin,Doğubayazıt,Eleşkirt,Hamur,Merkez,Patnos,Taşlıçay,Tutak;Aksaray:Ağaçören,Eskil,Gülağaç,Güzelyurt,Merkez,Ortaköy,Sarıyahşi,Sultanhanı;Amasya:Göynücek,Gümüşhacıköy,Hamamözü,Merkez,Merzifon,Suluova,Taşova;Ankara:Akyurt,Altındağ,Ayaş,Bala,Beypazarı,Çamlıdere,Çankaya,Çubuk,Elmadağ,Etimesgut,Evren,Gölbaşı,Güdül,Haymana,Kahramankazan,Kalecik,Keçiören,Kızılcahamam,Mamak,Nallıhan,Polatlı,Pursaklar,Sincan,Şereflikoçhisar,Yenimahalle;Antalya:Akseki,Aksu,Alanya,Demre,Döşemealtı,Elmalı,Finike,Gazipaşa,Gündoğmuş,İbradı,Kaş,Kemer,Kepez,Konyaaltı,Korkuteli,Kumluca,Manavgat,Muratpaşa,Serik;Ardahan:Çıldır,Damal,Göle,Hanak,Merkez,Posof;Artvin:Ardanuç,Arhavi,Borçka,Hopa,Kemalpaşa,Merkez,Murgul,Şavşat,Yusufeli;Aydın:Bozdoğan,Buharkent,Çine,Didim,Efeler,Germencik,İncirliova,Karacasu,Karpuzlu,Koçarlı,Köşk,Kuşadası,Kuyucak,Nazilli,Söke,Sultanhisar,Yenipazar;Balıkesir:Altıeylül,Ayvalık,Balya,Bandırma,Bigadiç,Burhaniye,Dursunbey,Edremit,Erdek,Gömeç,Gönen,Havran,İvrindi,Karesi,Kepsut,Manyas,Marmara,Savaştepe,Sındırgı,Susurluk;Bartın:Amasra,Kurucaşile,Merkez,Ulus;Batman:Beşiri,Gercüş,Hasankeyf,Kozluk,Merkez,Sason;Bayburt:Aydıntepe,Demirözü,Merkez;Bilecik:Bozüyük,Gölpazarı,İnhisar,Merkez,Osmaneli,Pazaryeri,Söğüt,Yenipazar;Bingöl:Adaklı,Genç,Karlıova,Kiğı,Merkez,Solhan,Yayladere,Yedisu;Bitlis:Adilcevaz,Ahlat,Güroymak,Hizan,Merkez,Mutki,Tatvan;Bolu:Dörtdivan,Gerede,Göynük,Kıbrıscık,Mengen,Merkez,Mudurnu,Seben,Yeniçağa;Burdur:Ağlasun,Altınyayla,Bucak,Çavdır,Çeltikçi,Gölhisar,Karamanlı,Kemer,Merkez,Tefenni,Yeşilova;Bursa:Büyükorhan,Gemlik,Gürsu,Harmancık,İnegöl,İznik,Karacabey,Keles,Kestel,Mudanya,Mustafakemalpaşa,Nilüfer,Orhaneli,Orhangazi,Osmangazi,Yenişehir,Yıldırım;Çanakkale:Ayvacık,Bayramiç,Biga,Bozcaada,Çan,Eceabat,Ezine,Gelibolu,Gökçeada,Lapseki,Merkez,Yenice;Çankırı:Atkaracalar,Bayramören,Çerkeş,Eldivan,Ilgaz,Kızılırmak,Korgun,Kurşunlu,Merkez,Orta,Şabanözü,Yapraklı;Çorum:Alaca,Bayat,Boğazkale,Dodurga,İskilip,Kargı,Laçin,Mecitözü,Merkez,Oğuzlar,Ortaköy,Osmancık,Sungurlu,Uğurludağ;Denizli:Acıpayam,Babadağ,Baklan,Bekilli,Beyağaç,Bozkurt,Buldan,Çal,Çameli,Çardak,Çivril,Güney,Honaz,Kale,Merkezefendi,Pamukkale,Sarayköy,Serinhisar,Tavas;Diyarbakır:Bağlar,Bismil,Çermik,Çınar,Çüngüş,Dicle,Eğil,Ergani,Hani,Hazro,Kayapınar,Kocaköy,Kulp,Lice,Silvan,Sur,Yenişehir;Düzce:Akçakoca,Cumayeri,Çilimli,Gölyaka,Gümüşova,Kaynaşlı,Merkez,Yığılca;Edirne:Enez,Havsa,İpsala,Keşan,Lalapaşa,Meriç,Merkez,Süloğlu,Uzunköprü;Elazığ:Ağın,Alacakaya,Arıcak,Baskil,Karakoçan,Keban,Kovancılar,Maden,Merkez,Palu,Sivrice;Erzincan:Çayırlı,İliç,Kemah,Kemaliye,Merkez,Otlukbeli,Refahiye,Tercan,Üzümlü;Erzurum:Aşkale,Aziziye,Çat,Hınıs,Horasan,İspir,Karaçoban,Karayazı,Köprüköy,Narman,Oltu,Olur,Palandöken,Pasinler,Pazaryolu,Şenkaya,Tekman,Tortum,Uzundere,Yakutiye;Eskişehir:Alpu,Beylikova,Çifteler,Günyüzü,Han,İnönü,Mahmudiye,Mihalgazi,Mihalıççık,Odunpazarı,Sarıcakaya,Seyitgazi,Sivrihisar,Tepebaşı;Gaziantep:Araban,İslahiye,Karkamış,Nizip,Nurdağı,Oğuzeli,Şahinbey,Şehitkamil,Yavuzeli;Giresun:Alucra,Bulancak,Çamoluk,Çanakçı,Dereli,Doğankent,Espiye,Eynesil,Görele,Güce,Keşap,Merkez,Piraziz,Şebinkarahisar,Tirebolu,Yağlıdere;Gümüşhane:Kelkit,Köse,Kürtün,Merkez,Şiran,Torul;Hakkari:Çukurca,Derecik,Merkez,Şemdinli,Yüksekova;Hatay:Altınözü,Antakya,Arsuz,Belen,Defne,Dörtyol,Erzin,Hassa,İskenderun,Kırıkhan,Kumlu,Payas,Reyhanlı,Samandağ,Yayladağı;Iğdır:Aralık,Karakoyunlu,Merkez,Tuzluca;Isparta:Aksu,Atabey,Eğirdir,Gelendost,Gönen,Keçiborlu,Merkez,Senirkent,Sütçüler,Şarkikaraağaç,Uluborlu,Yalvaç,Yenişarbademli;İstanbul:Adalar,Arnavutköy,Ataşehir,Avcılar,Bağcılar,Bahçelievler,Bakırköy,Başakşehir,Bayrampaşa,Beşiktaş,Beykoz,Beylikdüzü,Beyoğlu,Büyükçekmece,Çatalca,Çekmeköy,Esenler,Esenyurt,Eyüpsultan,Fatih,Gaziosmanpaşa,Güngören,Kadıköy,Kağıthane,Kartal,Küçükçekmece,Maltepe,Pendik,Sancaktepe,Sarıyer,Silivri,Sultanbeyli,Sultangazi,Şile,Şişli,Tuzla,Ümraniye,Üsküdar,Zeytinburnu;İzmir:Aliağa,Balçova,Bayındır,Bayraklı,Bergama,Beydağ,Bornova,Buca,Çeşme,Çiğli,Dikili,Foça,Gaziemir,Güzelbahçe,Karabağlar,Karaburun,Karşıyaka,Kemalpaşa,Kınık,Kiraz,Konak,Menderes,Menemen,Narlıdere,Ödemiş,Seferihisar,Selçuk,Tire,Torbalı,Urla;Kahramanmaraş:Afşin,Andırın,Çağlayancerit,Dulkadiroğlu,Ekinözü,Elbistan,Göksun,Nurhak,Onikişubat,Pazarcık,Türkoğlu;Karabük:Eflani,Eskipazar,Merkez,Ovacık,Safranbolu,Yenice;Karaman:Ayrancı,Başyayla,Ermenek,Kazımkarabekir,Merkez,Sarıveliler;Kars:Akyaka,Arpaçay,Digor,Kağızman,Merkez,Sarıkamış,Selim,Susuz;Kastamonu:Abana,Ağlı,Araç,Azdavay,Bozkurt,Cide,Çatalzeytin,Daday,Devrekani,Doğanyurt,Hanönü,İhsangazi,İnebolu,Küre,Merkez,Pınarbaşı,Seydiler,Şenpazar,Taşköprü,Tosya;Kayseri:Akkışla,Bünyan,Develi,Felahiye,Hacılar,İncesu,Kocasinan,Melikgazi,Özvatan,Pınarbaşı,Sarıoğlan,Sarız,Talas,Tomarza,Yahyalı,Yeşilhisar;Kırıkkale:Bahşılı,Balışeyh,Çelebi,Delice,Karakeçili,Keskin,Merkez,Sulakyurt,Yahşihan;Kırklareli:Babaeski,Demirköy,Kofçaz,Lüleburgaz,Merkez,Pehlivanköy,Pınarhisar,Vize;Kırşehir:Akçakent,Akpınar,Boztepe,Çiçekdağı,Kaman,Merkez,Mucur;Kilis:Elbeyli,Merkez,Musabeyli,Polateli;Kocaeli:Başiskele,Çayırova,Darıca,Derince,Dilovası,Gebze,Gölcük,İzmit,Kandıra,Karamürsel,Kartepe,Körfez;Konya:Ahırlı,Akören,Akşehir,Altınekin,Beyşehir,Bozkır,Cihanbeyli,Çeltik,Çumra,Derbent,Derebucak,Doğanhisar,Emirgazi,Ereğli,Güneysınır,Hadim,Halkapınar,Hüyük,Ilgın,Kadınhanı,Karapınar,Karatay,Kulu,Meram,Sarayönü,Selçuklu,Seydişehir,Taşkent,Tuzlukçu,Yalıhüyük,Yunak;Kütahya:Altıntaş,Aslanapa,Çavdarhisar,Domaniç,Dumlupınar,Emet,Gediz,Hisarcık,Merkez,Pazarlar,Simav,Şaphane,Tavşanlı;Malatya:Akçadağ,Arapgir,Arguvan,Battalgazi,Darende,Doğanşehir,Doğanyol,Hekimhan,Kale,Kuluncak,Pütürge,Yazıhan,Yeşilyurt;Manisa:Ahmetli,Akhisar,Alaşehir,Demirci,Gölmarmara,Gördes,Kırkağaç,Köprübaşı,Kula,Salihli,Sarıgöl,Saruhanlı,Selendi,Soma,Şehzadeler,Turgutlu,Yunusemre;Mardin:Artuklu,Dargeçit,Derik,Kızıltepe,Mazıdağı,Midyat,Nusaybin,Ömerli,Savur,Yeşilli;Mersin:Akdeniz,Anamur,Aydıncık,Bozyazı,Çamlıyayla,Erdemli,Gülnar,Mezitli,Mut,Silifke,Tarsus,Toroslar,Yenişehir;Muğla:Bodrum,Dalaman,Datça,Fethiye,Kavaklıdere,Köyceğiz,Marmaris,Menteşe,Milas,Ortaca,Seydikemer,Ula,Yatağan;Muş:Bulanık,Hasköy,Korkut,Malazgirt,Merkez,Varto;Nevşehir:Acıgöl,Avanos,Derinkuyu,Gülşehir,Hacıbektaş,Kozaklı,Merkez,Ürgüp;Niğde:Altunhisar,Bor,Çamardı,Çiftlik,Merkez,Ulukışla;Ordu:Akkuş,Altınordu,Aybastı,Çamaş,Çatalpınar,Çaybaşı,Fatsa,Gölköy,Gülyalı,Gürgentepe,İkizce,Kabadüz,Kabataş,Korgan,Kumru,Mesudiye,Perşembe,Ulubey,Ünye;Osmaniye:Bahçe,Düziçi,Hasanbeyli,Kadirli,Merkez,Sumbas,Toprakkale;Rize:Ardeşen,Çamlıhemşin,Çayeli,Derepazarı,Fındıklı,Güneysu,Hemşin,İkizdere,İyidere,Kalkandere,Merkez,Pazar;Sakarya:Adapazarı,Akyazı,Arifiye,Erenler,Ferizli,Geyve,Hendek,Karapürçek,Karasu,Kaynarca,Kocaali,Pamukova,Sapanca,Serdivan,Söğütlü,Taraklı;Samsun:Alaçam,Asarcık,Atakum,Ayvacık,Bafra,Canik,Çarşamba,Havza,İlkadım,Kavak,Ladik,Ondokuzmayıs,Salıpazarı,Tekkeköy,Terme,Vezirköprü,Yakakent;Siirt:Baykan,Eruh,Kurtalan,Merkez,Pervari,Şirvan,Tillo;Sinop:Ayancık,Boyabat,Dikmen,Durağan,Erfelek,Gerze,Merkez,Saraydüzü,Türkeli;Sivas:Akıncılar,Altınyayla,Divriği,Doğanşar,Gemerek,Gölova,Gürün,Hafik,İmranlı,Kangal,Koyulhisar,Merkez,Suşehri,Şarkışla,Ulaş,Yıldızeli,Zara;Şanlıurfa:Akçakale,Birecik,Bozova,Ceylanpınar,Eyyübiye,Halfeti,Haliliye,Harran,Hilvan,Karaköprü,Siverek,Suruç,Viranşehir;Şırnak:Beytüşşebap,Cizre,Güçlükonak,İdil,Merkez,Silopi,Uludere;Tekirdağ:Çerkezköy,Çorlu,Ergene,Hayrabolu,Kapaklı,Malkara,Marmaraereğlisi,Muratlı,Saray,Süleymanpaşa,Şarköy;Tokat:Almus,Artova,Başçiftlik,Erbaa,Merkez,Niksar,Pazar,Reşadiye,Sulusaray,Turhal,Yeşilyurt,Zile;Trabzon:Akçaabat,Araklı,Arsin,Beşikdüzü,Çarşıbaşı,Çaykara,Dernekpazarı,Düzköy,Hayrat,Köprübaşı,Maçka,Of,Ortahisar,Sürmene,Şalpazarı,Tonya,Vakfıkebir,Yomra;Tunceli:Çemişgezek,Hozat,Mazgirt,Merkez,Nazımiye,Ovacık,Pertek,Pülümür;Uşak:Banaz,Eşme,Karahallı,Merkez,Sivaslı,Ulubey;Van:Bahçesaray,Başkale,Çaldıran,Çatak,Edremit,Erciş,Gevaş,Gürpınar,İpekyolu,Muradiye,Özalp,Saray,Tuşba;Yalova:Altınova,Armutlu,Çınarcık,Çiftlikköy,Merkez,Termal;Yozgat:Akdağmadeni,Aydıncık,Boğazlıyan,Çandır,Çayıralan,Çekerek,Kadışehri,Merkez,Saraykent,Sarıkaya,Sorgun,Şefaatli,Yenifakılı,Yerköy;Zonguldak:Alaplı,Çaycuma,Devrek,Ereğli,Gökçebey,Kilimli,Kozlu,Merkez";
     const CITIES = {};
-    TR_PLACES.split(";").forEach(p => { const [il, ilceler] = p.split(":"); CITIES[il] = ilceler.split(","); });
+    TR_PLACES.split(";").forEach(p => { const [il, ilce] = p.split(":"); CITIES[il] = ilce.split(","); });
 
-    const BASE_SECTORS = {
-      "Şoförlük ve Ulaşım": ["Servis Şoförü", "Ağır Vasıta Şoförü", "Tır Şoförü", "Kamyon / Kamyonet Şoförü", "Otobüs Şoförü", "Dağıtım Şoförü", "Taksi / Dolmuş Şoförü", "Motorlu Kurye", "Özel Şoför"],
-      "Tarım, Hayvancılık ve Zeytincilik": ["Hasat İşçisi", "Budama Elemanı", "Traktör Operatörü", "Sulama / Bakım Elemanı", "Paketleme ve Tasnif İşçisi", "Sera Çalışanı", "Çoban / Hayvan Bakıcısı"],
-      "Perakende, Market ve Mağazacılık": ["Kasiyer", "Reyon Elemanı", "Depo ve Mal Kabul Elemanı", "Şarküteri / Manav Görevlisi", "Mağaza Müdür Yardımcısı", "Mağaza Müdürü"],
-      "Sanayi, Üretim ve Fabrika": ["Üretim Operatörü", "Makine Operatörü", "Montaj İşçisi", "Kalite Kontrol Elemanı", "Paketleme / Ambalaj İşçisi", "CNC Operatörü", "Kaynakçı", "Bakım-Onarım Teknisyeni"],
-      "Lojistik ve Depo": ["Forklift Operatörü", "Depo Sorumlusu", "Depo Elemanı", "Sevkiyat Elemanı", "Yükleme-Boşaltma İşçisi", "Liman / Saha Operasyon Elemanı"],
-      "İnşaat ve Yapı": ["İnşaat İşçisi", "Kalıpçı", "Demirci", "Sıvacı / Boyacı", "Elektrik Tesisatçısı", "Sıhhi Tesisatçı", "İş Makinesi Operatörü", "Şantiye Elemanı"],
-      "Gıda, Restoran ve Konaklama": ["Aşçı", "Aşçı Yardımcısı", "Garson / Servis Elemanı", "Komi", "Bulaşıkçı", "Pastacı / Fırıncı", "Barista", "Kat Hizmetleri"],
-      "Otomotiv ve Tamir-Bakım": ["Oto Mekanik Ustası", "Oto Elektrikçisi", "Kaporta / Boya Ustası", "Lastikçi", "Oto Yıkama ve Detay Elemanı", "Yedek Parça Elemanı"],
-      "Temizlik ve Güvenlik": ["Özel Güvenlik Görevlisi", "Temizlik Görevlisi", "Bahçıvan / Peyzaj Elemanı", "Bina / Site Görevlisi"],
-      "Tekstil ve Konfeksiyon": ["Makineci / Dikişçi", "Overlokçu", "Ütücü", "Kesimci", "Modelist", "Tekstil Kalite Kontrol Elemanı"],
-      "Sağlık ve Bakım Hizmetleri": ["Hasta Bakıcı", "Yaşlı Bakıcı", "Çocuk Bakıcısı", "Hemşire", "Sağlık Teknikeri", "Eczane Teknisyeni"],
-      "Ofis, Büro ve Muhasebe": ["Sekreter", "Ön Muhasebe Elemanı", "Muhasebe Elemanı", "Büro Elemanı", "İnsan Kaynakları Elemanı", "Resepsiyon Görevlisi"],
-      "Satış, Pazarlama ve Çağrı Merkezi": ["Satış Danışmanı", "Saha Satış Temsilcisi", "Çağrı Merkezi Temsilcisi", "Pazarlama Elemanı"],
-      "Eğitim": ["Öğretmen", "Kurs Eğitmeni", "Okul Öncesi Öğretmeni", "Öğretmen Yardımcısı"],
-      "Bilişim ve Teknoloji": ["Yazılım Geliştirici", "Bilgi İşlem / Teknik Destek", "Grafik Tasarımcı", "Sosyal Medya Uzmanı"],
-      "Kuaför ve Güzellik": ["Kuaför / Berber", "Kuaför Kalfası", "Güzellik Uzmanı", "Manikür-Pedikür Uzmanı"]
+    const EDUCATION = ["Okuryazar", "İlkokul", "Ortaokul", "Lise", "Meslek Lisesi", "Ön Lisans", "Lisans", "Yüksek Lisans ve üzeri"];
+
+    const SECTORS = {
+      "Akaryakıt İstasyonu": ["Pompacı", "İstasyon Market Kasiyeri", "Vardiya Sorumlusu"],
+      "Ayakkabı": ["Sayacı", "Kesimci", "Montajcı"],
+      "Bakım Hizmetleri": ["Yaşlı Bakıcısı", "Hasta Bakıcısı", "Engelli Bakıcısı"],
+      "Balıkçılık": ["Balıkçı", "Balık Çiftliği Elemanı", "Balık Hali Elemanı"],
+      "Banka": ["Gişe Personeli", "Müşteri Temsilcisi", "Tahsilat Elemanı", "Sigorta Elemanı"],
+      "Berber": ["Berber Ustası", "Berber Kalfası", "Çırak"],
+      "Bilişim": ["Yazılımcı", "Teknik Destek", "Grafik Tasarımcı", "Sosyal Medya Uzmanı"],
+      "Çağrı Merkezi": ["Müşteri Temsilcisi", "Satış Temsilcisi", "Takım Lideri"],
+      "Denizcilik": ["Gemici", "Usta Gemici", "Liman Operatörü", "Puantör"],
+      "Depo": ["Depo Elemanı", "Forklift Operatörü", "Sevkiyat Elemanı", "Yükleme-Boşaltma Elemanı", "Depo Sorumlusu"],
+      "Eczane": ["Eczane Teknisyeni", "Eczacı Kalfası", "Kurye"],
+      "Eğitim": ["Öğretmen", "Kurs Eğitmeni", "Öğretmen Yardımcısı", "Servis Hostesi"],
+      "Elektrik": ["Elektrikçi", "Elektrik Teknisyeni", "Pano Montajcısı", "Güneş Paneli Montajcısı"],
+      "Ev İşleri": ["Gündelikçi", "Ev Temizlikçisi", "Yatılı Yardımcı", "Çocuk Bakıcısı"],
+      "Fabrika": ["Üretim Operatörü", "Makine Operatörü", "Montaj İşçisi", "Paketleme Elemanı", "Kalite Kontrol Elemanı"],
+      "Fırın": ["Fırıncı", "Hamurkâr", "Pastacı", "Tezgâhtar"],
+      "Gıda Fabrikası": ["Üretim Elemanı", "Hat Operatörü", "Paketleme Elemanı"],
+      "Güvenlik": ["Özel Güvenlik Görevlisi", "Bekçi", "Kamera İzleme Personeli", "Güvenlik Amiri"],
+      "Güzellik Salonu": ["Güzellik Uzmanı", "Manikür-Pedikür Uzmanı", "Cilt Bakım Uzmanı"],
+      "Hastane": ["Hemşire", "Sağlık Teknikeri", "Hasta Kabul Personeli", "Hastane Temizlik Personeli"],
+      "Hayvancılık": ["Çoban", "Sağımcı", "Hayvan Bakıcısı"],
+      "İnşaat": ["İnşaat İşçisi", "Kalıpçı", "Demirci", "Duvarcı", "Sıvacı", "Fayansçı", "Boyacı", "Şantiye Şefi"],
+      "İş Makineleri": ["Ekskavatör Operatörü", "Kepçe Operatörü", "Loder Operatörü", "Greyder Operatörü", "Vinç Operatörü"],
+      "Kafe": ["Barista", "Garson", "Kasiyer", "Mutfak Elemanı"],
+      "Kargo": ["Kargo Dağıtım Elemanı", "Şube Personeli", "Aktarma Merkezi Elemanı"],
+      "Kasap": ["Kasap Ustası", "Kasap Kalfası", "Tezgâhtar"],
+      "Kimya": ["Kimya Operatörü", "Laborant"],
+      "Kreş": ["Okul Öncesi Öğretmeni", "Bakıcı", "Yardımcı Personel"],
+      "Kuaför": ["Kuaför", "Kuaför Kalfası", "Boya Uzmanı", "Çırak"],
+      "Kurye": ["Motorlu Kurye", "Araçlı Kurye", "Yaya Kurye"],
+      "Madencilik": ["Maden İşçisi", "Konkasör Operatörü", "Ateşleyici", "Maden Teknikeri"],
+      "Mağaza": ["Satış Danışmanı", "Kasiyer", "Depo Elemanı", "Mağaza Müdürü"],
+      "Manav": ["Manav Elemanı", "Tezgâhtar", "Hal Elemanı"],
+      "Market": ["Kasiyer", "Reyon Elemanı", "Market Elemanı", "Şarküteri Elemanı", "Manav Reyonu Elemanı", "Mal Kabul Elemanı", "Market Müdürü"],
+      "Matbaa": ["Matbaa Operatörü", "Grafiker", "Ciltçi"],
+      "Metal İşleri": ["Kaynakçı", "Tornacı", "Frezeci", "CNC Operatörü", "Pres Operatörü", "Sac İşçisi"],
+      "Mobilya": ["Marangoz", "Mobilya Ustası", "Döşemeci", "Mobilya Boyacısı", "Montajcı"],
+      "Muhasebe": ["Ön Muhasebe Elemanı", "Muhasebe Elemanı", "Mali Müşavir Yardımcısı"],
+      "Ofis": ["Sekreter", "Büro Elemanı", "Resepsiyon Görevlisi", "İnsan Kaynakları Elemanı"],
+      "Orman": ["Orman İşçisi", "Motorlu Testere Operatörü"],
+      "Otel": ["Resepsiyon Görevlisi", "Kat Görevlisi", "Komi", "Bellboy", "Teknik Servis Elemanı"],
+      "Oto Tamir": ["Oto Mekanik", "Oto Elektrikçi", "Kaportacı", "Oto Boyacı", "Lastikçi", "Çırak"],
+      "Oto Yıkama": ["Yıkama Elemanı", "Detaylı Temizlik Elemanı"],
+      "Peyzaj": ["Bahçıvan", "Peyzaj Elemanı"],
+      "Plastik": ["Enjeksiyon Operatörü", "Ekstrüzyon Operatörü"],
+      "Restoran": ["Aşçı", "Aşçı Yardımcısı", "Garson", "Komi", "Bulaşıkçı", "Kasiyer", "Paket Servis Elemanı"],
+      "Satış": ["Saha Satış Temsilcisi", "Plasiyer", "Pazarlama Elemanı"],
+      "Seramik": ["Seramik Ustası", "Cam Ustası", "Fırın Operatörü"],
+      "Site Yönetimi": ["Kapıcı", "Site Görevlisi", "Teknik Personel"],
+      "Spor Salonu": ["Antrenör", "Fitness Eğitmeni", "Cankurtaran"],
+      "Şoförlük": ["Servis Şoförü", "Tır Şoförü", "Kamyon Şoförü", "Otobüs Şoförü", "Taksi Şoförü", "Dolmuş Şoförü", "Özel Şoför", "Dağıtım Şoförü"],
+      "Tarım": ["Hasat İşçisi", "Budama Elemanı", "Traktör Operatörü", "Sera İşçisi"],
+      "Tekstil": ["Dikişçi", "Overlokçu", "Ütücü", "Kesimci", "Modelist", "Kalite Kontrol Elemanı"],
+      "Temizlik": ["Temizlik Görevlisi", "Ofis Temizlik Elemanı", "Endüstriyel Temizlik Elemanı"],
+      "Tersane": ["Tersane İşçisi", "Gemi Kaynakçısı", "Gemi Boyacısı"],
+      "Tesisat": ["Sıhhi Tesisatçı", "Doğalgaz Tesisatçısı", "Klima Montajcısı", "Kombi Servis Elemanı"],
+      "Turizm": ["Rehber", "Animatör", "Rezervasyon Elemanı"],
+      "Zeytincilik": ["Zeytin Toplama İşçisi", "Zeytinyağı Fabrikası Elemanı", "Tasnif ve Paketleme Elemanı"]
     };
 
-    const DOCS_SUB = {
-      "Ehliyet": ["M", "A1", "A2", "A", "B1", "B", "BE", "C1", "C1E", "C", "CE", "D1", "D1E", "D", "DE", "F", "G"],
-      "SRC Belgesi": ["SRC 1", "SRC 2", "SRC 3", "SRC 4", "SRC 5"]
+    const DOCS = {
+      "Sürücü Belgesi (Ehliyet)": ["M", "A1", "A2", "A", "B1", "B", "BE", "C1", "C1E", "C", "CE", "D1", "D1E", "D", "DE", "F", "G"],
+      "SRC Belgesi": ["SRC 1", "SRC 2", "SRC 3", "SRC 4", "SRC 5"],
+      "Psikoteknik Değerlendirme Raporu": [],
+      "ADR (Tehlikeli Madde) Belgesi": ["Temel (Ambalajlı)", "Tanker", "Patlayıcı (Sınıf 1)", "Radyoaktif (Sınıf 7)"],
+      "Operatörlük Belgesi": ["Forklift", "Vinç", "Ekskavatör", "Kepçe", "Loder", "Greyder", "Silindir", "Platform"],
+      "MYK Mesleki Yeterlilik Belgesi": [],
+      "Ustalık / Kalfalık Belgesi": ["Kalfalık", "Ustalık", "Usta Öğreticilik"],
+      "Kaynakçı Sertifikası": ["Elektrik Ark", "Gazaltı (MIG/MAG)", "Argon (TIG)", "Oksijen"],
+      "Elektrik Yetki Belgesi": [],
+      "İş Sağlığı ve Güvenliği": ["Temel İSG Eğitimi", "Yüksekte Çalışma", "İş Güvenliği Uzmanı (A)", "İş Güvenliği Uzmanı (B)", "İş Güvenliği Uzmanı (C)"],
+      "İlk Yardım Sertifikası": [],
+      "Hijyen Eğitimi Belgesi": [],
+      "Sağlık Raporu": ["Genel", "Portör"],
+      "Özel Güvenlik Kimlik Kartı": ["Silahlı", "Silahsız"],
+      "Gemi Adamı Cüzdanı": ["Gemici", "Usta Gemici", "Zabit", "Diğer"],
+      "Bilgisayar / Ofis Sertifikası": [],
+      "Yabancı Dil Belgesi": ["İngilizce", "Almanca", "Arapça", "Rusça", "Diğer"]
     };
-    const BASE_DOCS = ["Ehliyet", "SRC Belgesi", "Psikoteknik Değerlendirme Raporu", "MYK Mesleki Yeterlilik Belgesi",
-      "Hijyen Eğitimi Belgesi", "İSG Sertifikası", "İş Makinesi Operatörlük Belgesi", "Ustalık / Kalfalık Belgesi",
-      "Özel Güvenlik Kimlik Kartı", "İlk Yardım Sertifikası", "ADR Belgesi", "Gemi Adamı Cüzdanı"];
+    const SEP = " › ";
+    const EMAIL_AT = ["@gmail.com", "@hotmail.com", "@outlook.com", "@icloud.com", "@yahoo.com", "@yandex.com"];
+    const EMAIL_DOT = [".com", ".com.tr", ".net", ".net.tr", ".org", ".org.tr", ".gov.tr", ".edu.tr"];
 
-    let SECTORS = {};
-    let DOCS = [];
-
-    // ==================== YARDIMCILAR ====================
+    // ================== KÜÇÜK YARDIMCILAR ==================
     const $ = id => document.getElementById(id);
-    const val = id => ($(id) ? $(id).value : "");
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
-    const nowIso = () => new Date().toISOString();
-    const addDaysIso = (iso, n) => new Date(new Date(iso).getTime() + n * 86400000).toISOString();
-    const fmtDate = iso => iso ? new Date(iso).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-";
-    const store = {
-      get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
-      set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
-      del(k) { try { localStorage.removeItem(k); } catch (_) {} }
-    };
-    const trLower = s => (s || "").toLocaleLowerCase("tr-TR");
-    const normalizeKey = s => trLower(s).trim().replace(/\s+/g, " ");
-    const wordCount = s => (s || "").trim().split(/\s+/).filter(Boolean).length;
-    const findIn = (arr, v) => arr.find(a => normalizeKey(a) === normalizeKey(v));
-
-    const SMALL_WORDS = new Set(["ve", "ile", "veya"]);
-    const SUFFIXES = { "a.ş.": "A.Ş.", "a.ş": "A.Ş.", "aş": "A.Ş.", "ltd": "Ltd.", "ltd.": "Ltd.", "şti": "Şti.", "şti.": "Şti.",
-      "san": "San.", "san.": "San.", "tic": "Tic.", "tic.": "Tic.", "ltd.şti.": "Ltd. Şti." };
-
-    // Türkçe imla düzeltmesi: boşluk, büyük/küçük harf, şirket ekleri
-    function normalizeTrText(str) {
-      return (str || "").trim().replace(/\s+/g, " ").split(" ").filter(Boolean).map((w, i) => {
+    const trLower = s => String(s || "").toLocaleLowerCase("tr-TR");
+    const TR_ASCII = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u" };
+    const fold = s => trLower(s).replace(/[çğıöşüâîû]/g, c => TR_ASCII[c]).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    const fmtDay = iso => iso ? new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) : "";
+    const fmtDate = iso => iso ? new Date(iso).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    const SMALL = new Set(["ve", "ile", "veya"]);
+    const SUFFIX = { "a.ş.": "A.Ş.", "a.ş": "A.Ş.", "aş": "A.Ş.", "ltd": "Ltd.", "ltd.": "Ltd.", "şti": "Şti.", "şti.": "Şti.", "san": "San.", "san.": "San.", "tic": "Tic.", "tic.": "Tic." };
+    function titleTr(str) {
+      return String(str || "").trim().replace(/\s+/g, " ").split(" ").filter(Boolean).map((w, i) => {
         const l = trLower(w);
-        if (SUFFIXES[l]) return SUFFIXES[l];
-        if (i > 0 && SMALL_WORDS.has(l)) return l;
+        if (SUFFIX[l]) return SUFFIX[l];
+        if (i > 0 && SMALL.has(l)) return l;
         return l.charAt(0).toLocaleUpperCase("tr-TR") + l.slice(1);
       }).join(" ");
     }
-    function fixNameField(id) { const el = $(id); if (el && el.value.trim()) el.value = normalizeTrText(el.value); }
-
-    // Telefon: rakam dışı silinir, +90 ve baştaki 0 atılır, en fazla 10 rakam
     function phone10(raw) {
-      let d = (raw || "").replace(/\D/g, "");
+      let d = String(raw || "").replace(/\D/g, "");
       if (d.length > 10 && d.startsWith("90")) d = d.slice(2);
-      d = d.replace(/^0+/, "");
-      return d.slice(0, 10);
+      return d.replace(/^0+/, "").slice(0, 10);
     }
     function fmtPhone(d) {
       if (!d) return "";
@@ -468,8 +506,10 @@
       if (d.length > 8) o += " " + d.slice(8, 10);
       return o;
     }
-
-    // Doğum tarihi: gerçek takvim tarihi + 15–80 yaş
+    function bindPhone(id) {
+      const el = $(id);
+      el.addEventListener("input", () => { el.value = fmtPhone(phone10(el.value)); });
+    }
     function parseBirth(s) {
       const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s || "");
       if (!m) return null;
@@ -481,738 +521,804 @@
       if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
       return { iso: `${m[3]}-${m[2]}-${m[1]}`, age };
     }
-
-    function setNextHint(id, show) { const el = $(id); if (el) el.classList.toggle("show", Boolean(show)); }
-    function showAlert(id, msg, kind = "err") { const el = $(id); if (!el) return; el.className = `alert-box show ${kind}`; el.textContent = msg; }
-    function hideAlert(id) { const el = $(id); if (!el) return; el.className = "alert-box"; el.textContent = ""; }
+    function isoToTr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; }
+    function fillSelect(id, items, placeholder) {
+      const s = $(id);
+      s.innerHTML = `<option value="">${esc(placeholder)}</option>` + items.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+    }
     function toast(msg, kind = "ok") {
       const t = $("toast"); t.textContent = msg; t.className = "toast show " + kind;
-      clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = "toast"; }, 4000);
+      clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = "toast " + kind; }, 3200);
     }
-    function setIcon(yellow) { $("candStatusIcon").classList.toggle("yellow", Boolean(yellow)); }
-    function fillSelect(id, items, placeholder) {
-      const s = $(id); const cur = s.value;
-      s.innerHTML = "";
-      s.add(new Option(placeholder, ""));
-      items.forEach(i => s.add(new Option(i, i)));
-      if (items.includes(cur)) s.value = cur;
+    function setAlert(id, msg, kind) { const el = $(id); el.textContent = msg || ""; if (kind) el.className = "alert " + kind; }
+    async function busy(btnId, fn) {
+      const b = $(btnId); if (b && b.disabled) return;
+      if (b) b.disabled = true;
+      try { return await fn(); } finally { if (b) b.disabled = false; }
     }
-    function focusNext(id) { const el = $(id); if (el) setTimeout(() => el.focus(), 50); }
 
-    // ==================== SÖZLÜK (onaylanan öneriler listeye eklenir) ====================
-    function buildDictionary(extras) {
-      SECTORS = {};
-      Object.entries(BASE_SECTORS).forEach(([k, v]) => { SECTORS[k] = [...v]; });
-      DOCS = [...BASE_DOCS];
-      (extras || []).forEach(x => { if (x.entity_type === "sector" && !findIn(Object.keys(SECTORS), x.value)) SECTORS[x.value] = []; });
-      (extras || []).forEach(x => {
-        if (x.entity_type === "sub_branch" && SECTORS[x.parent_value] && !findIn(SECTORS[x.parent_value], x.value)) SECTORS[x.parent_value].push(x.value);
-        if (x.entity_type === "document" && !findIn(DOCS, x.value)) DOCS.push(x.value);
-      });
+    // ================== SUNUCU ==================
+    const TOK = {
+      get(r) { try { return localStorage.getItem("hi3_" + r); } catch (_) { return null; } },
+      set(r, v) { try { v ? localStorage.setItem("hi3_" + r, v) : localStorage.removeItem("hi3_" + r); } catch (_) {} }
+    };
+    async function rpc(fn, args) {
+      if (!sb) return { ok: false, msg: "Sayfa tam yüklenemedi. Lütfen sayfayı yenileyin." };
+      try {
+        const { data, error } = await sb.rpc(fn, args || {});
+        if (error) { console.error(fn, error); return { ok: false, msg: "Sunucu hatası. Lütfen tekrar deneyin." }; }
+        return data;
+      } catch (e) {
+        console.error(fn, e);
+        return { ok: false, msg: "Bağlantı hatası. İnternetinizi kontrol edip tekrar deneyin." };
+      }
     }
-    function findInMaster(v) {
-      const s = findIn(Object.keys(SECTORS), v); if (s) return { type: "sector", value: s };
-      for (const [k, arr] of Object.entries(SECTORS)) { const b = findIn(arr, v); if (b) return { type: "sub_branch", parent: k, value: b }; }
-      const d = findIn(DOCS, v); if (d) return { type: "document", value: d };
-      for (const [k, arr] of Object.entries(DOCS_SUB)) { const b = findIn(arr, v); if (b) return { type: "doc_sub", parent: k, value: b }; }
+    // Oturum düştüyse giriş ekranına döner
+    function sessionLost(r, role) {
+      if (r && r.code === "session") { TOK.set(role, null); toast(r.msg, "err"); startLogin(role); return true; }
+      return false;
+    }
+
+    // ================== SÖZLÜK (iş kolları ve belgeler) ==================
+    function addDict(kind, parent, value) {
+      if (!value) return;
+      if (kind === "sector") { if (!SECTORS[value]) SECTORS[value] = []; }
+      else if (kind === "sub_branch") { if (!SECTORS[parent]) SECTORS[parent] = []; if (!SECTORS[parent].includes(value)) SECTORS[parent].push(value); }
+      else if (kind === "doc") { if (!DOCS[value]) DOCS[value] = []; }
+      else if (kind === "doc_sub") { if (!DOCS[parent]) DOCS[parent] = []; if (!DOCS[parent].includes(value)) DOCS[parent].push(value); }
+    }
+    const subsOf = s => (SECTORS[s] && SECTORS[s].length) ? SECTORS[s] : [s];
+    const sortTr = arr => arr.slice().sort((a, b) => a.localeCompare(b, "tr"));
+
+    function lev(a, b) {
+      if (Math.abs(a.length - b.length) > 2) return 9;
+      const m = a.length, n = b.length; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const cur = [i];
+        for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = cur;
+      }
+      return prev[n];
+    }
+    // Yakın eşleşme puanı (küçük = daha iyi, null = eşleşme yok)
+    function score(text, q) {
+      const t = fold(text);
+      if (!q) return null;
+      if (t === q) return 0;
+      if (t.startsWith(q)) return 1;
+      const words = t.split(" ");
+      if (words.some(w => w.startsWith(q))) return 2;
+      if (t.includes(q)) return 3;
+      if (q.length >= 4) {
+        const tol = q.length >= 7 ? 2 : 1;
+        for (const w of words) {
+          if (lev(w, q) <= tol) return 4;
+          if (w.length > q.length && lev(w.slice(0, q.length), q) <= 1) return 5;
+        }
+        if (q.includes(" ") && lev(t, q) <= tol) return 4;
+      }
       return null;
     }
-    function refreshDictSelects() {
-      ["cand", "emp"].forEach(p => {
-        fillSelect(p + "Sector", Object.keys(SECTORS), "İş Kolu Seçin");
-        populateSubBranches(p);
-        fillSelect(p + "DocMain", DOCS, "Belge Türü Seçin");
-      });
-    }
-    function populateSubBranches(p) {
-      const sector = val(p + "Sector");
-      const list = sector ? (SECTORS[sector] && SECTORS[sector].length ? SECTORS[sector] : ["Genel / Tüm Pozisyonlar"]) : [];
-      fillSelect(p + "SubBranch", list, sector ? "Alt Branş / Pozisyon Seçin" : "Önce İş Kolu Seçin");
-    }
 
-    // ==================== TEST MODU VERİ KATMANI (tarayıcıda) ====================
-    // Supabase'deki fonksiyonların birebir aynısı; anahtar girilmediğinde kullanılır.
-    const LocalAPI = (() => {
-      const KEY = "hemenis_test_db_v2";
-      const MSG_TRIAL_USED = "Bu bilgilerle ücretsiz deneme daha önce kullanılmış. Devam etmek için Pro (49 TL / 1 ay / 10 başvuru) gerekir.";
-      const t = iso => new Date(iso).getTime();
-      const now = () => Date.now();
-      function fresh() {
-        const d = { candidates: [], trial_history: [], employers: [], jobs: [], applications: [], pro_requests: [], customs: [], audit: [] };
-        const n = nowIso(), e = addDaysIso(n, RULES.EMP_DAYS);
-        [["Bursa", "Gemlik", "Tarım, Hayvancılık ve Zeytincilik", "Hasat İşçisi", "Günlük yevmiye"],
-         ["Bursa", "Gemlik", "Şoförlük ve Ulaşım", "Servis Şoförü", "Görüşmede belirlenecek"],
-         ["Bursa", "Osmangazi", "Şoförlük ve Ulaşım", "Ağır Vasıta Şoförü", "Görüşmede belirlenecek"]]
-          .forEach(([c, di, s, b, w]) => d.jobs.push({ id: uid(), employer_id: null, company_name: "Örnek Web İlanı (Test)", city: c, district: di,
-            sector: s, sub_branch: b, required_documents: [], wage_info: w, source_type: "web_scan", is_active: true, published_at: n, expires_at: e }));
-        return d;
-      }
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(KEY)); } catch (_) { db = null; }
-      if (!db || !Array.isArray(db.jobs)) db = fresh();
-      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} };
-      const log = (e, r, d = {}) => { db.audit.unshift({ event_type: e, actor_role: r, details: d, created_at: nowIso() }); if (db.audit.length > 300) db.audit.length = 300; };
-      const cand = p => db.candidates.find(c => c.phone_digits === p);
-      const windowUsed = e => t(e.window_expires_at) <= now() ? 0 : db.jobs.filter(j => j.employer_id === e.id && t(j.published_at) >= t(e.window_started_at)).length;
+    // ================== AKILLI SEÇİM KUTUSU ==================
+    // mode "job": tek meslek seçer {sector, sub}. mode "doc": birden çok belge seçer ["Ana" veya "Ana › Tür"].
+    function createPicker(hostId, opt) {
+      const host = $(hostId);
+      const st = { view: "root", parent: null, q: "", pendingValue: "", selected: opt.mode === "job" ? null : [], disabled: false };
+      host.innerHTML = `<div class="pk-chosen"></div><div class="chips"></div>
+        <input type="text" class="pk-input" autocomplete="off" autocorrect="off" placeholder="${esc(opt.placeholder)}" />
+        <div class="pk-list"></div><div class="pk-msg"></div>`;
+      const chosen = host.querySelector(".pk-chosen"), chips = host.querySelector(".chips"),
+        input = host.querySelector(".pk-input"), list = host.querySelector(".pk-list"), msg = host.querySelector(".pk-msg");
 
-      function refresh(c) {
-        if (c.plan_type === "trial" && (now() >= t(c.trial_expires_at) || c.trial_apps_used >= RULES.TRIAL_MAX_APPS)) {
-          c.plan_type = "expired";
-          const h = db.trial_history.find(x => x.phone_digits === c.phone_digits);
-          if (h && !h.trial_expired_at) h.trial_expired_at = nowIso();
-          log("TRIAL_ENDED", "system", { phone: c.phone_digits });
+      const setMsg = (t, k) => { msg.textContent = t || ""; msg.className = "pk-msg " + (k || ""); };
+      const isOn = v => opt.mode === "doc" && st.selected.includes(v);
+      const row = (html, act, cls) => `<button type="button" class="pk-item ${cls || ""}" data-act="${esc(act)}">${html}</button>`;
+      const tick = on => `<span class="tick">${on ? "✓" : ""}</span>`;
+
+      function render() {
+        // Seçilen meslek
+        if (opt.mode === "job") {
+          const s = st.selected;
+          chosen.innerHTML = s ? `<div class="pk-sel"><div>✓ ${esc(s.sub)}<small>${esc(s.sector)}</small></div><button type="button" class="btn small light" data-act="change">Değiştir</button></div>` : "";
+          const open = !s;
+          input.style.display = open ? "" : "none";
+          if (!open) { list.innerHTML = ""; return; }
+        } else {
+          chips.innerHTML = st.selected.map((v, i) => `<span class="chip">${esc(v)}<button type="button" data-act="rm:${i}" aria-label="Kaldır">×</button></span>`).join("");
+          input.disabled = st.disabled;
+          if (st.disabled) { list.innerHTML = ""; return; }
         }
-        if (c.plan_type === "pro" && (now() >= t(c.pro_expires_at) || c.pro_quota_used >= c.pro_quota_limit)) {
-          c.plan_type = "expired";
-          log("PRO_ENDED", "system", { phone: c.phone_digits });
+        let h = "";
+        if (st.view === "search") h = renderSearch();
+        else if (st.view === "parent") h = renderParent();
+        else if (st.view === "addParent") h = renderAddParent();
+        else h = renderRoot();
+        list.innerHTML = h;
+      }
+      function renderRoot() {
+        if (opt.mode === "job") {
+          return `<div class="pk-head">İş kolları</div>` + sortTr(Object.keys(SECTORS)).map(s => row(`<span>${esc(s)}</span><small>›</small>`, "open:" + s)).join("");
         }
-      }
-      function statusOf(c) {
-        const apps = db.applications.filter(a => a.candidate_id === c.id).sort((a, b) => t(b.created_at) - t(a.created_at)).map(a => {
-          const j = db.jobs.find(x => x.id === a.job_id) || {};
-          return { id: a.id, job_id: a.job_id, job_title: j.sub_branch || "-", company_name: j.company_name || "-", city: j.city || "", district: j.district || "",
-            employer_response: a.employer_response, created_at: a.created_at };
-        });
-        return { phone: c.phone_digits, full_name: c.full_name, city: c.city, district: c.district, sector: c.sector, sub_branch: c.sub_branch,
-          plan: c.plan_type, trial_expires_at: c.trial_expires_at, trial_apps_used: c.trial_apps_used, trial_max: RULES.TRIAL_MAX_APPS,
-          pro_expires_at: c.pro_expires_at, pro_quota_used: c.pro_quota_used, pro_quota_limit: c.pro_quota_limit,
-          pro_request_pending: db.pro_requests.some(r => r.candidate_id === c.id && r.status === "pending"), applications: apps };
-      }
-
-      return {
-        async registerCandidate(p) {
-          const hash = normalizeKey(p.full_name) + "|" + p.birth_date;
-          const fields = { full_name: p.full_name, birth_date: p.birth_date, email: p.email, city: p.city, district: p.district, sector: p.sector,
-            sub_branch: p.sub_branch, documents: p.documents, no_document: p.no_document, identity_hash: hash, updated_at: nowIso() };
-          let c = cand(p.phone);
-          if (c) {
-            Object.assign(c, fields); refresh(c); log("CANDIDATE_UPDATED", "candidate", { phone: p.phone }); save();
-            return { ok: true, msg: "Profiliniz güncellendi.", status: statusOf(c) };
+        return `<div class="pk-head">Belgeler</div>` + sortTr(Object.keys(DOCS)).map(d => {
+          const subs = DOCS[d] || [];
+          if (subs.length) {
+            const n = st.selected.filter(v => v === d || v.startsWith(d + SEP)).length;
+            return row(`<span>${esc(d)}</span><small>${n ? n + " seçili " : ""}›</small>`, "open:" + d, n ? "on" : "");
           }
-          let plan = "trial", msg = "Kaydınız alındı. 3 günlük ücretsiz deneme başladı (5 başvuru hakkı).";
-          if (db.trial_history.some(h => h.phone_digits === p.phone)) { plan = "expired"; msg = MSG_TRIAL_USED; log("DUPLICATE_FREE_TRIAL_BLOCKED", "candidate", { phone: p.phone }); }
-          else if (db.trial_history.some(h => h.identity_hash === hash)) { plan = "expired"; msg = MSG_TRIAL_USED; log("IDENTITY_MATCH_TRIAL_BLOCKED", "candidate", { phone: p.phone }); }
-          const n = nowIso();
-          c = { id: uid(), phone_digits: p.phone, ...fields, plan_type: plan, trial_started_at: plan === "trial" ? n : null,
-            trial_expires_at: plan === "trial" ? addDaysIso(n, RULES.TRIAL_DAYS) : null, trial_apps_used: 0,
-            pro_started_at: null, pro_expires_at: null, pro_quota_limit: RULES.PRO_MAX_APPS, pro_quota_used: 0, created_at: n };
-          db.candidates.push(c);
-          if (plan === "trial") { db.trial_history.push({ phone_digits: p.phone, identity_hash: hash, trial_used_at: n }); log("TRIAL_STARTED", "candidate", { phone: p.phone }); }
-          save();
-          return { ok: true, msg, status: statusOf(c) };
-        },
-        async candidateStatus(phone) { const c = cand(phone); if (!c) return null; refresh(c); save(); return statusOf(c); },
-        async listJobs(city, district, sector) {
-          return db.jobs.filter(j => j.is_active && t(j.expires_at) > now() && j.city === city && j.sector === sector)
-            .map(j => ({ ...j, _r: (j.source_type === "employer" ? 0 : 2) + (j.district === district ? 0 : 1) }))
-            .sort((a, b) => a._r - b._r || t(b.published_at) - t(a.published_at));
-        },
-        async apply(phone, jobId) {
-          const c = cand(phone);
-          if (!c) return { ok: false, msg: "Önce aday kaydınızı tamamlayın." };
-          refresh(c);
-          if (c.plan_type === "expired") { save(); return { ok: false, code: "expired", msg: "Başvuru hakkınız veya süreniz doldu. Devam etmek için Pro üyelik gerekir.", status: statusOf(c) }; }
-          const j = db.jobs.find(x => x.id === jobId && x.is_active && t(x.expires_at) > now());
-          if (!j) return { ok: false, msg: "Bu ilan yayından kalkmış." };
-          if (j.city !== c.city || j.sector !== c.sector) return { ok: false, msg: "Bu ilan kriterlerinize uygun değil." };
-          if (db.applications.some(a => a.candidate_id === c.id && a.job_id === jobId)) return { ok: false, msg: "Bu ilana zaten başvurdunuz." };
-          db.applications.push({ id: uid(), candidate_id: c.id, job_id: jobId, plan_at_apply: c.plan_type, employer_response: RESPONSES[0], created_at: nowIso() });
-          if (c.plan_type === "trial") c.trial_apps_used++; else c.pro_quota_used++;
-          refresh(c); log("APPLICATION_CREATED", "candidate", { phone, job_id: jobId }); save();
-          return { ok: true, msg: "Başvurunuz işverene iletildi.", status: statusOf(c) };
-        },
-        async requestPro(phone, method) {
-          const c = cand(phone);
-          if (!c) return { ok: false, msg: "Aday kaydı bulunamadı." };
-          if (db.pro_requests.some(r => r.candidate_id === c.id && r.status === "pending")) return { ok: false, msg: "Bekleyen bir Pro talebiniz zaten var." };
-          db.pro_requests.push({ id: uid(), candidate_id: c.id, method, status: "pending", created_at: nowIso() });
-          log("PRO_REQUESTED", "candidate", { phone, method }); save();
-          return { ok: true, msg: "Pro talebiniz alındı. Ödeme onaylandığında hesabınız açılacak." };
-        },
-        async postJob(p) {
-          const n = nowIso();
-          let e = db.employers.find(x => x.phone_digits === p.phone);
-          if (!e) { e = { id: uid(), phone_digits: p.phone, created_at: n, window_started_at: n, window_expires_at: addDaysIso(n, RULES.EMP_DAYS) }; db.employers.push(e); }
-          Object.assign(e, { company_name: p.company_name, contact_name: p.contact_name, phone_type: p.phone_type, email: p.email, city: p.city, district: p.district });
-          if (t(e.window_expires_at) <= now()) { e.window_started_at = n; e.window_expires_at = addDaysIso(n, RULES.EMP_DAYS); log("EMPLOYER_WINDOW_RENEWED", "system", { phone: p.phone }); }
-          const used = windowUsed(e);
-          if (used >= RULES.EMP_MAX_ADS) {
-            log("EMPLOYER_QUOTA_BLOCKED", "employer", { phone: p.phone }); save();
-            return { ok: false, msg: `Süreniz boyunca 5 ilan hakkınız bulunmaktadır. Yeni ilan hakkınız ${fmtDate(e.window_expires_at)} tarihinde açılır.` };
-          }
-          db.jobs.unshift({ id: uid(), employer_id: e.id, company_name: p.company_name, city: p.city, district: p.district, sector: p.sector, sub_branch: p.sub_branch,
-            required_documents: p.required_documents, wage_info: p.wage_info, source_type: "employer", is_active: true, published_at: n, expires_at: addDaysIso(n, RULES.EMP_DAYS) });
-          log("JOB_PUBLISHED", "employer", { phone: p.phone }); save();
-          return { ok: true, msg: `İlanınız yayınlandı. Bu dönem kullanılan ilan hakkı: ${used + 1} / 5` };
-        },
-        async employerDashboard(phone) {
-          const e = db.employers.find(x => x.phone_digits === phone);
-          if (!e) return null;
-          const jobs = db.jobs.filter(j => j.employer_id === e.id).map(j => ({
-            id: j.id, sub_branch: j.sub_branch, sector: j.sector, city: j.city, district: j.district, wage_info: j.wage_info,
-            required_documents: j.required_documents, published_at: j.published_at, expires_at: j.expires_at, active: j.is_active && t(j.expires_at) > now(),
-            applications: db.applications.filter(a => a.job_id === j.id).map(a => {
-              const c = db.candidates.find(x => x.id === a.candidate_id) || {};
-              return { id: a.id, candidate_name: c.full_name, candidate_phone: c.phone_digits, documents: c.documents || [], no_document: c.no_document,
-                employer_response: a.employer_response, created_at: a.created_at };
-            })
-          }));
-          return { company_name: e.company_name, used: windowUsed(e), max: RULES.EMP_MAX_ADS, window_expires_at: e.window_expires_at, jobs };
-        },
-        async setResponse(empPhone, appId, resp) {
-          const a = db.applications.find(x => x.id === appId);
-          const j = a && db.jobs.find(x => x.id === a.job_id);
-          const e = j && db.employers.find(x => x.id === j.employer_id);
-          if (!a || !e || e.phone_digits !== empPhone || !RESPONSES.includes(resp)) return { ok: false, msg: "Başvuru bulunamadı." };
-          a.employer_response = resp; log("EMPLOYER_RESPONSE", "employer", { app_id: appId, response: resp }); save();
-          return { ok: true, msg: "Dönüşünüz adaya iletildi." };
-        },
-        async proposeCustom(type, parent, value, role) {
-          const k = normalizeKey(value);
-          if (db.customs.some(x => x.entity_type === type && x.parent_value === (parent || "") && x.normalized_value === k && x.status !== "rejected"))
-            return { ok: false, msg: "Bu seçenek zaten listede veya onay kuyruğunda." };
-          db.customs.push({ id: uid(), entity_type: type, parent_value: parent || "", proposed_value: value, normalized_value: k, submitted_by_role: role, status: "pending", created_at: nowIso() });
-          log("CUSTOM_PROPOSED", role, { type, value }); save();
-          return { ok: true, msg: `"${value}" yönetici onayına gönderildi.` };
-        },
-        async dictionaryExtras() {
-          return db.customs.filter(x => x.status === "approved").map(x => ({ entity_type: x.entity_type, parent_value: x.parent_value, value: x.proposed_value }));
-        },
-        async adminLogin() { return { ok: true, token: "local-test" }; },
-        async adminLogout() { return { ok: true }; },
-        async adminOverview() {
-          return { ok: true,
-            approvals: db.customs.filter(x => x.status === "pending"),
-            pro_requests: db.pro_requests.filter(r => r.status === "pending").map(r => {
-              const c = db.candidates.find(x => x.id === r.candidate_id) || {};
-              return { ...r, candidate_name: c.full_name, candidate_phone: c.phone_digits };
-            }),
-            audit: db.audit.slice(0, 50),
-            stats: { candidates: db.candidates.length, employers: db.employers.length,
-              jobs: db.jobs.filter(j => j.is_active && t(j.expires_at) > now()).length, applications: db.applications.length } };
-        },
-        async adminDecideCustom(tok, id, dec) {
-          const x = db.customs.find(y => y.id === id && y.status === "pending");
-          if (!x) return { ok: false };
-          x.status = dec; x.reviewed_at = nowIso(); log("CUSTOM_" + dec.toUpperCase(), "admin", { value: x.proposed_value }); save();
-          return { ok: true };
-        },
-        async adminDecidePro(tok, id, dec) {
-          const r = db.pro_requests.find(y => y.id === id && y.status === "pending");
-          if (!r) return { ok: false };
-          r.status = dec; r.reviewed_at = nowIso();
-          if (dec === "approved") {
-            const c = db.candidates.find(x => x.id === r.candidate_id);
-            if (c) {
-              Object.assign(c, { plan_type: "pro", pro_started_at: nowIso(), pro_expires_at: addDaysIso(nowIso(), RULES.PRO_DAYS), pro_quota_used: 0, pro_quota_limit: RULES.PRO_MAX_APPS });
-              const h = db.trial_history.find(x => x.phone_digits === c.phone_digits); if (h) h.pro_activated_at = nowIso();
+          return row(`<span>${esc(d)}</span>${tick(isOn(d))}`, "tog:" + d, isOn(d) ? "on" : "");
+        }).join("");
+      }
+      function renderParent() {
+        const p = st.parent;
+        let h = row(`<span class="pk-back">‹ ${opt.mode === "job" ? "Tüm iş kolları" : "Tüm belgeler"}</span>`, "root");
+        h += `<div class="pk-head">${esc(p)}</div>`;
+        if (opt.mode === "job") return h + subsOf(p).map(b => row(`<span>${esc(b)}</span>`, "pick:" + p + "|" + b)).join("");
+        if (opt.anyOption) h += row(`<span>Herhangi bir tür yeterli</span>${tick(isOn(p))}`, "tog:" + p, isOn(p) ? "on" : "");
+        return h + (DOCS[p] || []).map(b => { const v = p + SEP + b; return row(`<span>${esc(b)}</span>${tick(isOn(v))}`, "tog:" + v, isOn(v) ? "on" : ""); }).join("");
+      }
+      function renderSearch() {
+        const q = fold(st.q); const hits = [];
+        if (opt.mode === "job") {
+          for (const s of Object.keys(SECTORS)) {
+            const sScore = score(s, q);
+            for (const b of subsOf(s)) {
+              const bScore = score(b, q);
+              const best = [bScore, sScore == null ? null : sScore + 0.5].filter(x => x != null);
+              if (best.length) hits.push({ sc: Math.min(...best), html: `<span>${esc(b)}</span><small>${esc(s)}</small>`, act: "pick:" + s + "|" + b, label: b });
             }
           }
-          log("PRO_" + dec.toUpperCase(), "admin", {}); save();
-          return { ok: true };
-        },
-        resetAll() { db = fresh(); save(); }
+        } else {
+          for (const d of Object.keys(DOCS)) {
+            const dScore = score(d, q); const subs = DOCS[d] || [];
+            if (!subs.length) { if (dScore != null) hits.push({ sc: dScore, html: `<span>${esc(d)}</span>${tick(isOn(d))}`, act: "tog:" + d, label: d, on: isOn(d) }); continue; }
+            if (dScore != null) hits.push({ sc: dScore, html: `<span>${esc(d)}</span><small>türünü seçin ›</small>`, act: "open:" + d, label: d });
+            for (const b of subs) {
+              const bScore = score(b, q), v = d + SEP + b;
+              if (bScore != null && q.length >= 2) hits.push({ sc: bScore + 0.2, html: `<span>${esc(b)}</span><span style="display:flex;gap:8px;align-items:center"><small>${esc(d)}</small>${tick(isOn(v))}</span>`, act: "tog:" + v, label: v, on: isOn(v) });
+            }
+          }
+        }
+        hits.sort((a, b) => a.sc - b.sc || a.label.localeCompare(b.label, "tr"));
+        let h = hits.slice(0, 40).map(x => row(x.html, x.act, x.on ? "on" : "")).join("");
+        if (!hits.length) {
+          h = `<div class="pk-add">“${esc(st.q.trim())}” listede yok.` + (q.length >= 3 ? ` <button type="button" class="btn small" data-act="add">Listeye Ekle</button>` : " Biraz daha yazın.") + `</div>`;
+        }
+        return h;
+      }
+      function renderAddParent() {
+        const v = st.pendingValue;
+        if (opt.mode === "job") {
+          return `<div class="pk-head">“${esc(v)}” hangi iş koluna ait?</div>`
+            + row(`<span class="pk-back">‹ Vazgeç</span>`, "root")
+            + sortTr(Object.keys(SECTORS)).map(s => row(`<span>${esc(s)}</span>`, "addto:" + s)).join("")
+            + row(`<span><b>Hiçbiri — yeni iş kolu olarak ekle</b></span>`, "addnew");
+        }
+        return `<div class="pk-head">“${esc(v)}” bir belgenin türü mü?</div>`
+          + row(`<span class="pk-back">‹ Vazgeç</span>`, "root")
+          + row(`<span><b>Hayır — ayrı bir belge olarak ekle</b></span>`, "addnew")
+          + sortTr(Object.keys(DOCS)).map(d => row(`<span>${esc(d)} türü</span>`, "addto:" + d)).join("");
+      }
+
+      async function propose(kind, parent, value) {
+        setMsg("Kontrol ediliyor…");
+        const r = await rpc("hi_propose_item", { p_token: opt.token(), p_role: opt.role, p_kind: kind, p_parent: parent || "", p_value: value });
+        if (sessionLost(r, opt.role)) return false;
+        if (!r || !r.ok) { setMsg((r && r.msg) || "Eklenemedi.", "err"); return false; }
+        const v = r.value || value;
+        addDict(kind, parent, v);
+        setMsg(r.exists ? "Bu seçenek listede mevcut, seçildi." : r.msg, "ok");
+        return v;
+      }
+
+      list.addEventListener("click", async e => {
+        const b = e.target.closest("[data-act]"); if (!b) return;
+        const act = b.dataset.act, i = act.indexOf(":"), cmd = i < 0 ? act : act.slice(0, i), arg = i < 0 ? "" : act.slice(i + 1);
+        if (cmd === "root") { st.view = "root"; st.q = ""; input.value = ""; setMsg(""); }
+        else if (cmd === "open") { st.view = "parent"; st.parent = arg; }
+        else if (cmd === "pick") { const [s, sub] = arg.split("|"); st.selected = { sector: s, sub }; st.view = "root"; st.q = ""; input.value = ""; setMsg(""); opt.onChange && opt.onChange(); }
+        else if (cmd === "tog") {
+          const k = st.selected.indexOf(arg);
+          if (k >= 0) st.selected.splice(k, 1); else st.selected.push(arg);
+          opt.onChange && opt.onChange();
+        }
+        else if (cmd === "add") { st.pendingValue = titleTr(st.q); st.view = "addParent"; setMsg(""); }
+        else if (cmd === "addto" || cmd === "addnew") {
+          const v = st.pendingValue; let got;
+          if (opt.mode === "job") {
+            got = cmd === "addnew" ? await propose("sector", "", v) : await propose("sub_branch", arg, v);
+            if (got) { st.selected = cmd === "addnew" ? { sector: got, sub: got } : { sector: arg, sub: got }; opt.onChange && opt.onChange(); }
+          } else {
+            got = cmd === "addnew" ? await propose("doc", "", v) : await propose("doc_sub", arg, v);
+            if (got) { const val = cmd === "addnew" ? got : arg + SEP + got; if (!st.selected.includes(val)) st.selected.push(val); opt.onChange && opt.onChange(); }
+          }
+          if (got) { st.view = "root"; st.q = ""; input.value = ""; }
+        }
+        render();
+      });
+      host.addEventListener("click", e => {
+        const b = e.target.closest("[data-act]"); if (!b || list.contains(b)) return;
+        const act = b.dataset.act;
+        if (act === "change") { st.selected = null; st.view = "root"; render(); opt.onChange && opt.onChange(); setTimeout(() => input.focus(), 30); }
+        else if (act.startsWith("rm:")) { st.selected.splice(+act.slice(3), 1); render(); opt.onChange && opt.onChange(); }
+      });
+      input.addEventListener("input", () => {
+        st.q = input.value; setMsg("");
+        st.view = fold(st.q) ? "search" : "root"; render();
+      });
+
+      render();
+      return {
+        get: () => (opt.mode === "job" ? st.selected : st.selected.slice()),
+        set(v) { st.selected = opt.mode === "job" ? (v && v.sector ? { sector: v.sector, sub: v.sub } : null) : (v || []).slice(); st.view = "root"; st.q = ""; input.value = ""; setMsg(""); render(); },
+        disable(on) { st.disabled = on; if (on && opt.mode === "doc") st.selected = []; render(); },
+        refresh: render
       };
-    })();
+    }
 
-    // ==================== SUPABASE VERİ KATMANI ====================
-    const RemoteAPI = {
-      async rpc(fn, args) {
-        try {
-          const { data, error } = await sb.rpc(fn, args);
-          if (error) { console.error(fn, error); return { ok: false, msg: "Sunucu hatası: " + error.message }; }
-          return data;
-        } catch (e) { return { ok: false, msg: "Bağlantı hatası. İnternet bağlantınızı kontrol edin." }; }
-      },
-      registerCandidate(p) { return this.rpc("hi_register_candidate", { p }); },
-      async candidateStatus(phone) { const r = await this.rpc("hi_candidate_status", { p_phone: phone }); return r && r.plan ? r : null; },
-      async listJobs(city, district, sector) { const r = await this.rpc("hi_list_jobs", { p_city: city, p_district: district, p_sector: sector }); return Array.isArray(r) ? r : []; },
-      apply(phone, jobId) { return this.rpc("hi_apply", { p_phone: phone, p_job_id: jobId }); },
-      requestPro(phone, method) { return this.rpc("hi_request_pro", { p_phone: phone, p_method: method }); },
-      postJob(p) { return this.rpc("hi_post_job", { p }); },
-      async employerDashboard(phone) { const r = await this.rpc("hi_employer_dashboard", { p_phone: phone }); return r && r.jobs ? r : null; },
-      setResponse(ep, id, resp) { return this.rpc("hi_set_response", { p_employer_phone: ep, p_app_id: id, p_response: resp }); },
-      proposeCustom(type, parent, value, role) { return this.rpc("hi_propose_custom", { p_type: type, p_parent: parent || "", p_value: value, p_role: role }); },
-      async dictionaryExtras() { const r = await this.rpc("hi_dictionary_extras", {}); return Array.isArray(r) ? r : []; },
-      adminLogin(phone, pass) { return this.rpc("hi_admin_login", { p_phone: phone, p_password: pass }); },
-      adminLogout(tok) { return this.rpc("hi_admin_logout", { p_token: tok }); },
-      adminOverview(tok) { return this.rpc("hi_admin_overview", { p_token: tok }); },
-      adminDecideCustom(tok, id, dec) { return this.rpc("hi_admin_decide_custom", { p_token: tok, p_id: id, p_decision: dec }); },
-      adminDecidePro(tok, id, dec) { return this.rpc("hi_admin_decide_pro", { p_token: tok, p_id: id, p_decision: dec }); }
-    };
+    // ================== E-POSTA KUTUSU (tek kutu + uzantı listesi) ==================
+    function cleanEmail(s) {
+      const m = { "ı": "i", "İ": "i", "I": "i", "ş": "s", "Ş": "s", "ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ü": "u", "Ü": "u", "ö": "o", "Ö": "o" };
+      return String(s || "").replace(/[ıİIşŞçÇğĞüÜöÖ]/g, c => m[c]).normalize("NFD").replace(/[̀-ͯ]/g, "")
+        .toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9._%+\-@]/g, "");
+    }
+    const emailOk = v => /^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$/.test(v || "");
+    function bindEmail(inputId, listId, errId) {
+      const inp = $(inputId), list = $(listId), err = $(errId);
+      const sugg = v => {
+        if (!v) return [];
+        const at = v.indexOf("@");
+        if (at < 0) return EMAIL_AT.map(d => v + d);
+        const u = v.slice(0, at), d = v.slice(at + 1);
+        if (!u) return [];
+        let out = EMAIL_AT.filter(x => x.slice(1).startsWith(d) && x.slice(1) !== d).map(x => u + x);
+        if (d.length >= 2 && !emailOk(v)) {
+          const dot = d.indexOf("."), base = dot < 0 ? d : d.slice(0, dot), tail = dot < 0 ? "" : d.slice(dot);
+          EMAIL_DOT.filter(x => x.startsWith(tail) && x !== tail).forEach(x => out.push(u + "@" + base + x));
+        }
+        return out.slice(0, 6);
+      };
+      const draw = () => { list.innerHTML = sugg(inp.value).map(s => `<button type="button" data-v="${esc(s)}">${esc(s)}</button>`).join(""); };
+      inp.addEventListener("input", () => {
+        const c = cleanEmail(inp.value);
+        if (c !== inp.value) inp.value = c;
+        err.textContent = ""; draw();
+      });
+      inp.addEventListener("focus", draw);
+      list.addEventListener("pointerdown", e => {
+        const b = e.target.closest("button[data-v]"); if (!b) return;
+        e.preventDefault(); inp.value = b.dataset.v; list.innerHTML = ""; err.textContent = ""; inp.blur();
+      });
+      inp.addEventListener("blur", () => {
+        setTimeout(() => { list.innerHTML = ""; }, 150);
+        if (inp.value && !emailOk(inp.value)) err.textContent = "E-posta eksik: yazdıktan sonra alttaki listeden uzantıyı seçin (ör. @gmail.com).";
+      });
+    }
 
-    const API = REMOTE ? RemoteAPI : LocalAPI;
-    const ui = { cand: null, candDocs: [], empDocs: [], adminToken: null };
-
-    // ==================== SAYFA GEÇİŞİ ====================
-    function switchPage(name) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
-      $("page-" + name).classList.add("active");
-      $("tab-" + name).classList.add("active");
+    // ================== EKRAN GEÇİŞLERİ ==================
+    const ui = { role: null, phone: null, cStep: 1, cand: null, emp: null, adminTok: null, editing: false };
+    function show(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+      $("main").classList.toggle("wide", id === "v-apanel");
       window.scrollTo(0, 0);
-      if (name === "jobs") renderJobsPage();
-      if (name === "candidate") refreshCandidate();
-      if (name === "employer") renderEmployerDashboard();
-      if (name === "admin") renderAdmin();
+      updateWho();
     }
+    function updateWho() {
+      const v = document.querySelector(".view.active").id;
+      let t = "";
+      if ((v === "v-cpanel" || v === "v-cform") && ui.cand) t = ui.cand.full_name;
+      else if ((v === "v-epanel" || v === "v-eform") && ui.emp) t = ui.emp.company_name;
+      else if (v === "v-apanel") t = "Yönetici";
+      $("who").textContent = t || "";
+    }
+    function goHome() { show("v-home"); }
+    function openModal(id) { $(id).classList.add("show"); }
+    function closeModal(id) { $(id).classList.remove("show"); }
+    function openKvkk() { openModal("mKvkk"); }
 
-    // ==================== ORTAK FORM ALANLARI ====================
-    function onEmailChange(p) { return buildEmail(p); }
-    function buildEmail(p) {
-      const u = val(p + "EmailUser").trim().toLowerCase();
-      const d = val(p + "EmailDomain");
-      const prev = $(p + "EmailPreview");
-      hideAlert(p + "EmailErr");
-      if (!u && !d) { prev.textContent = ""; setNextHint(p + "EmailNext", false); return ""; }
-      let email = "";
-      if (d.startsWith("@")) {
-        if (u.includes("@")) showAlert(p + "EmailErr", "Kullanıcı adına @ yazmayın; uzantıyı listeden seçin.", "warn");
-        else email = u + d;
-      } else if (d) {
-        if (!/^[^@\s]+@[^@\s]+$/.test(u)) showAlert(p + "EmailErr", 'Bu uzantı için önce "ad@firmaadi" yazın, sonra uzantıyı seçin.', "warn");
-        else email = u + d;
+    // ================== GİRİŞ (SMS KODU) ==================
+    async function startLogin(role) {
+      ui.role = role;
+      const tok = TOK.get(role);
+      if (tok) { const ok = await resume(role); if (ok) return; }
+      $("loginTitle").textContent = role === "candidate" ? "İş Arıyorum — Giriş" : "Eleman Arıyorum — Giriş";
+      setAlert("loginAlert", "");
+      $("loginStep1").style.display = ""; $("loginStep2").style.display = "none";
+      $("loginCode").value = "";
+      show("v-login");
+    }
+    function loginBack() { $("loginStep1").style.display = ""; $("loginStep2").style.display = "none"; setAlert("loginAlert", ""); }
+    async function sendCode() {
+      const d = phone10($("loginPhone").value);
+      $("loginPhoneErr").textContent = "";
+      if (!/^5\d{9}$/.test(d)) { $("loginPhoneErr").textContent = "Cep telefonu 5 ile başlamalı ve 10 rakam olmalı."; return; }
+      await busy("btnSendCode", async () => {
+        const r = await rpc("hi_otp_send", { p_phone: d });
+        if (!r || !r.ok) { setAlert("loginAlert", (r && r.msg) || "Kod gönderilemedi.", "err"); return; }
+        ui.phone = d;
+        setAlert("loginAlert", "");
+        $("codeInfo").textContent = fmtPhone(d) + " numarasına kod gönderildi." + (r.test_mode ? " (Test modu: kod 001)" : "");
+        $("loginStep1").style.display = "none"; $("loginStep2").style.display = "";
+        setTimeout(() => $("loginCode").focus(), 50);
+      });
+    }
+    async function verifyCode() {
+      const code = $("loginCode").value.replace(/\D/g, "");
+      if (!code) { setAlert("loginAlert", "Lütfen kodu yazın.", "err"); return; }
+      await busy("btnVerify", async () => {
+        const r = await rpc("hi_otp_verify", { p_phone: ui.phone, p_code: code, p_role: ui.role });
+        if (!r || !r.ok) { setAlert("loginAlert", (r && r.msg) || "Giriş yapılamadı.", "err"); return; }
+        TOK.set(ui.role, r.token);
+        $("loginPhone").value = ""; $("loginCode").value = "";
+        await resume(ui.role, true);
+      });
+    }
+    async function resume(role, fresh) {
+      if (role === "candidate") {
+        const r = await rpc("hi_candidate_status", { p_token: TOK.get("candidate") });
+        if (r && r.code === "session") { TOK.set("candidate", null); return false; }
+        if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return false; }
+        if (!r.profile) { ui.cand = null; ui.editing = false; openCandidateForm(null); return true; }
+        ui.cand = r.profile; await openCandidatePanel(); return true;
       }
-      const ok = Boolean(email) && /^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/.test(email);
-      prev.textContent = (u && d) ? "Oluşan e-posta: " + (u + d) : "";
-      setNextHint(p + "EmailNext", ok);
-      return ok ? email : "";
+      const r = await rpc("hi_employer_status", { p_token: TOK.get("employer") });
+      if (r && r.code === "session") { TOK.set("employer", null); return false; }
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return false; }
+      ui.empPhone = r.phone;
+      if (!r.profile) { ui.emp = null; openEmployerForm(null); return true; }
+      ui.emp = r.profile; openEmployerPanel(); return true;
     }
-    function onCityChange(p) {
-      const city = val(p + "City");
-      fillSelect(p + "District", city ? CITIES[city] : [], city ? "İlçe Seçin" : "Önce İl Seçin");
-      setNextHint(p + "LocNext", false);
+    async function logout(role) {
+      await rpc("hi_logout", { p_token: TOK.get(role) });
+      TOK.set(role, null);
+      if (role === "candidate") ui.cand = null; else ui.emp = null;
+      toast("Çıkış yapıldı.");
+      goHome();
     }
-    function onDistrictChange(p) { setNextHint(p + "LocNext", Boolean(val(p + "City") && val(p + "District"))); }
-    function onSectorChange(p) { hideAlert(p + "SectorAlert"); populateSubBranches(p); setNextHint(p + "SectorNext", false); }
-    function onSubBranchChange(p) { setNextHint(p + "SectorNext", Boolean(val(p + "Sector") && val(p + "SubBranch"))); }
+    async function deleteAccount(role) {
+      if (!confirm("Hesabınız ve tüm bilgileriniz kalıcı olarak silinecek. Emin misiniz?")) return;
+      const r = await rpc("hi_delete_account", { p_token: TOK.get(role), p_role: role });
+      if (sessionLost(r, role)) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Silinemedi.", "err"); return; }
+      TOK.set(role, null); ui.cand = null; ui.emp = null;
+      toast(r.msg); goHome();
+    }
 
-    async function proposeSectorItem(p) {
-      const inputId = p + "CustomSector";
-      const raw = val(inputId).trim();
-      if (!raw) return;
-      const role = p === "cand" ? "candidate" : "employer";
-      const hit = findInMaster(raw);
-      if (hit && (hit.type === "sector" || hit.type === "sub_branch")) {
-        if (hit.type === "sector") { $(p + "Sector").value = hit.value; onSectorChange(p); }
-        else { $(p + "Sector").value = hit.parent; populateSubBranches(p); $(p + "SubBranch").value = hit.value; onSubBranchChange(p); }
-        $(inputId).value = "";
-        showAlert(p + "SectorAlert", "Bu seçenek yukarıdaki listede mevcuttur, oradan seçiniz (sizin için seçildi).", "warn");
-        return;
+    // ================== ADAY FORMU ==================
+    let cJob, cDocs, jJob, jDocs;
+    function openCandidateForm(p) {
+      ui.editing = Boolean(p);
+      $("cName").value = p ? p.full_name : "";
+      $("cBirth").value = p ? isoToTr(p.birth_date) : "";
+      $("cEmail").value = p ? p.email : "";
+      $("cEdu").value = p ? p.education : "";
+      $("cCity").value = p ? p.city : ""; onCity("c");
+      $("cDistrict").value = p ? p.district : "";
+      cJob.set(p ? { sector: p.sector, sub: p.sub_branch } : null);
+      const docs = p ? (p.documents || []).filter(v => !(p.documents || []).some(x => x.startsWith(v + SEP))) : [];
+      $("cNoDoc").checked = Boolean(p && p.no_document);
+      cDocs.disable($("cNoDoc").checked);
+      cDocs.set(docs);
+      $("cKvkk").checked = Boolean(p);
+      ["cBirthErr", "cEmailErr"].forEach(id => $(id).textContent = "");
+      setAlert("cFormAlert", "");
+      ui.cStep = 1; renderCStep();
+      show("v-cform");
+    }
+    function renderCStep() {
+      document.querySelectorAll(".cstep").forEach(s => { s.style.display = (+s.dataset.step === ui.cStep) ? "" : "none"; });
+      document.querySelectorAll("#cSteps i").forEach((x, i) => x.classList.toggle("on", i < ui.cStep));
+      $("cStepLabel").textContent = "Adım " + ui.cStep + " / 4";
+      $("cBack").textContent = ui.cStep === 1 ? (ui.editing ? "Vazgeç" : "Geri") : "Geri";
+      $("cNext").textContent = ui.cStep === 4 ? "✓ Kaydet" : "İleri";
+      $("cNext").className = "btn" + (ui.cStep === 4 ? " green" : "");
+      setAlert("cFormAlert", "");
+      window.scrollTo(0, 0);
+    }
+    function checkCStep(n) {
+      if (n === 1) {
+        const name = titleTr($("cName").value); $("cName").value = name;
+        if (name.split(" ").length < 2) return "Lütfen adınızı ve soyadınızı yazın.";
+        const b = parseBirth($("cBirth").value);
+        if (!b) return "Doğum tarihini GG.AA.YYYY şeklinde yazın.";
+        if (b.age < 15 || b.age > 80) return "Yaşınız 15 ile 80 arasında olmalıdır.";
+        if (!emailOk($("cEmail").value)) return "E-posta eksik: yazdıktan sonra listeden uzantıyı seçin (ör. @gmail.com).";
+        if (!$("cEdu").value) return "Lütfen eğitim durumunuzu seçin.";
       }
-      const fixed = normalizeTrText(raw);
-      const sector = val(p + "Sector");
-      const r = await API.proposeCustom(sector ? "sub_branch" : "sector", sector, fixed, role);
-      $(inputId).value = "";
-      showAlert(p + "SectorAlert", r && r.ok
-        ? `${r.msg} Onaylanınca listeye eklenecek; şimdilik size en yakın seçeneği seçin.`
-        : (r && r.msg) || "Öneri gönderilemedi.", r && r.ok ? "ok" : "warn");
-    }
-
-    function onDocMainChange(p) {
-      const main = val(p + "DocMain");
-      const sub = $(p + "DocSub");
-      hideAlert(p + "DocAlert");
-      const has = Boolean(DOCS_SUB[main]);
-      fillSelect(p + "DocSub", has ? DOCS_SUB[main] : [], has ? main + " Sınıfı Seçin" : "Alt sınıf yok");
-      if (p === "cand") sub.style.display = has ? "block" : "none";
-      else sub.disabled = !has;
-    }
-    function docsFor(p) { return p === "cand" ? ui.candDocs : ui.empDocs; }
-    function renderDocs(p) {
-      const box = $(p + "DocList");
-      box.innerHTML = docsFor(p).map((doc, i) => `<span class="doc-pill">${esc(doc)} <button type="button" aria-label="Kaldır" onclick="removeDoc('${p}', ${i})">×</button></span>`).join("");
-    }
-    function removeDoc(p, i) {
-      docsFor(p).splice(i, 1); renderDocs(p);
-      setNextHint(p + "DocNext", docsFor(p).length > 0 || (p === "cand" && $("candNoDoc").checked));
-    }
-    function addSelectedDoc(p) {
-      const main = val(p + "DocMain"), sub = val(p + "DocSub");
-      if (!main) { showAlert(p + "DocAlert", "Önce belge türü seçin.", "warn"); return false; }
-      if (DOCS_SUB[main] && !sub) { showAlert(p + "DocAlert", `Lütfen ${main} için alt sınıf seçin.`, "warn"); return false; }
-      const label = sub ? `${main}: ${sub}` : main;
-      if (docsFor(p).some(d => normalizeKey(d) === normalizeKey(label))) { showAlert(p + "DocAlert", "Bu belge zaten eklendi.", "warn"); return false; }
-      docsFor(p).push(label);
-      if (p === "cand") $("candNoDoc").checked = false;
-      hideAlert(p + "DocAlert"); renderDocs(p); setNextHint(p + "DocNext", true);
-      $(p + "DocMain").value = ""; onDocMainChange(p);
-      return true;
-    }
-    async function proposeDoc(p) {
-      const inputId = p + "CustomDoc";
-      const raw = val(inputId).trim();
-      if (!raw) return;
-      const hit = findInMaster(raw);
-      if (hit && (hit.type === "document" || hit.type === "doc_sub")) {
-        $(inputId).value = "";
-        showAlert(p + "DocAlert", "Bu seçenek yukarıdaki listede mevcuttur, oradan seçiniz", "warn");
-        return;
+      if (n === 2 && (!$("cCity").value || !$("cDistrict").value)) return "Lütfen il ve ilçe seçin.";
+      if (n === 3 && !cJob.get()) return "Lütfen mesleğinizi seçin.";
+      if (n === 4) {
+        if (!$("cNoDoc").checked && !cDocs.get().length) return "Belge seçin veya “Belgem yok” kutusunu işaretleyin.";
+        if (!$("cKvkk").checked) return "Devam etmek için KVKK onayını işaretleyin.";
       }
-      const fixed = normalizeTrText(raw);
-      if (docsFor(p).some(d => normalizeKey(d).startsWith(normalizeKey(fixed)))) { showAlert(p + "DocAlert", "Bu belge zaten eklendi.", "warn"); return; }
-      const r = await API.proposeCustom("document", "", fixed, p === "cand" ? "candidate" : "employer");
-      docsFor(p).push(`${fixed} (Onay Bekliyor)`);
-      if (p === "cand") $("candNoDoc").checked = false;
-      $(inputId).value = "";
-      renderDocs(p); setNextHint(p + "DocNext", true);
-      showAlert(p + "DocAlert", r && r.ok ? `"${fixed}" eklendi ve yönetici onayına gönderildi.` : `"${fixed}" eklendi. ${(r && r.msg) || ""}`, "ok");
+      return "";
     }
-
-    // ==================== ADAY SAYFASI ====================
-    function onCandNameChange() { setNextHint("candNameNext", wordCount(val("candName")) >= 2); }
-
-    function onCandBirthChange() {
-      const inp = $("candBirth");
-      const digits = inp.value.replace(/\D/g, "").slice(0, 8);
-      let fmt = digits.slice(0, 2);
-      if (digits.length > 2) fmt += "." + digits.slice(2, 4);
-      if (digits.length > 4) fmt += "." + digits.slice(4, 8);
-      inp.value = fmt;
-      hideAlert("candBirthErr");
-      if (digits.length < 8) { setNextHint("candBirthNext", false); return; }
-      const b = parseBirth(fmt);
-      if (!b) { showAlert("candBirthErr", "Geçerli bir tarih giriniz (GG.AA.YYYY)."); setNextHint("candBirthNext", false); return; }
-      if (b.age < 15 || b.age > 80) { showAlert("candBirthErr", "Başvuru için yaş 15–80 aralığında olmalıdır."); setNextHint("candBirthNext", false); return; }
-      setNextHint("candBirthNext", true);
-      focusNext("candPhone");
+    async function cStep(dir) {
+      if (dir < 0) {
+        if (ui.cStep === 1) { if (ui.editing) openCandidatePanel(); else goHome(); return; }
+        ui.cStep--; renderCStep(); return;
+      }
+      const e = checkCStep(ui.cStep);
+      if (e) { setAlert("cFormAlert", e, "err"); return; }
+      if (ui.cStep < 4) { ui.cStep++; renderCStep(); return; }
+      await busy("cNext", saveCandidate);
     }
-
-    function onCandPhoneChange() {
-      const inp = $("candPhone");
-      const d = phone10(inp.value);
-      hideAlert("candPhoneErr");
-      if (d.length > 0 && !d.startsWith("5")) showAlert("candPhoneErr", "Aday cep telefonu 5 ile başlayan 10 rakam olmalıdır.");
-      inp.value = fmtPhone(d);
-      const ok = d.length === 10 && d.startsWith("5");
-      setNextHint("candPhoneNext", ok);
-      if (ok) focusNext("candEmailUser");
-    }
-
-    function onCandNoDocChange() {
-      const checked = $("candNoDoc").checked;
-      if (checked) { ui.candDocs = []; renderDocs("cand"); }
-      setNextHint("candDocNext", checked || ui.candDocs.length > 0);
-    }
-
-    async function saveCandidateAndGoJobs() {
-      hideAlert("candSubmitAlert");
-      const name = normalizeTrText(val("candName"));
-      const birth = parseBirth(val("candBirth"));
-      const phone = phone10(val("candPhone"));
-      const email = buildEmail("cand");
-      const city = val("candCity"), district = val("candDistrict"), sector = val("candSector"), sub = val("candSubBranch");
-      const noDoc = $("candNoDoc").checked, kvkk = $("candKvkk").checked;
-
-      // Seçili ama "Ekle"ye basılmamış belgeyi otomatik ekle
-      if (val("candDocMain") && !noDoc) addSelectedDoc("cand");
-
-      const missing = [];
-      if (wordCount(name) < 2) missing.push("ad ve soyad");
-      if (!birth || birth.age < 15 || birth.age > 80) missing.push("doğum tarihi");
-      if (!/^5\d{9}$/.test(phone)) missing.push("cep telefonu");
-      if (!email) missing.push("e-posta");
-      if (!city || !district) missing.push("il / ilçe");
-      if (!sector || !sub) missing.push("iş kolu / alt branş");
-      if (!noDoc && ui.candDocs.length === 0) missing.push("belge veya 'Belgem yok'");
-      if (missing.length) { showAlert("candSubmitAlert", "Eksik veya hatalı alan: " + missing.join(", ") + "."); return; }
-      if (!kvkk) { showAlert("candSubmitAlert", "Devam etmek için KVKK onayını işaretleyin."); return; }
-
-      const btn = $("candSaveBtn"); btn.disabled = true; btn.textContent = "Kaydediliyor...";
-      const r = await API.registerCandidate({ full_name: name, birth_date: birth.iso, phone, email, city, district, sector, sub_branch: sub,
-        documents: ui.candDocs.slice(), no_document: noDoc, kvkk: true });
-      btn.disabled = false; btn.textContent = "Kaydet ve İlanları Gör";
-      if (!r || !r.ok) { showAlert("candSubmitAlert", (r && r.msg) || "Kayıt yapılamadı."); return; }
-
-      store.set("hi_cand_phone", phone);
+    async function saveCandidate() {
+      const job = cJob.get(), sel = cDocs.get(), noDoc = $("cNoDoc").checked;
+      // "Ana › Tür" seçildiyse ana belge de eklenir (işveren "herhangi bir tür" istediğinde eşleşsin diye)
+      const docs = [];
+      if (!noDoc) sel.forEach(v => { const main = v.split(SEP)[0]; if (!docs.includes(main)) docs.push(main); if (!docs.includes(v)) docs.push(v); });
+      const r = await rpc("hi_register_candidate", { p_token: TOK.get("candidate"), p: {
+        full_name: $("cName").value, birth_date: parseBirth($("cBirth").value).iso, email: $("cEmail").value, education: $("cEdu").value,
+        city: $("cCity").value, district: $("cDistrict").value, sector: job.sector, sub_branch: job.sub,
+        documents: docs, no_document: noDoc, kvkk: true } });
+      if (sessionLost(r, "candidate")) return;
+      if (!r || !r.ok) { setAlert("cFormAlert", (r && r.msg) || "Kaydedilemedi.", "err"); return; }
       ui.cand = r.status;
-      setIcon(true);
-      resetCandidateForm();
-      renderCandidateSummary();
-      switchPage("jobs");
-      toast(r.msg, r.status && r.status.plan === "expired" ? "warn" : "ok");
+      toast(r.msg, r.status.plan === "expired" ? "err" : "ok");
+      await openCandidatePanel();
     }
+    function editCandidate() { openCandidateForm(ui.cand); }
 
-    function resetCandidateForm() {
-      ["candName", "candBirth", "candPhone", "candEmailUser", "candCustomSector", "candCustomDoc"].forEach(id => { $(id).value = ""; });
-      ["candEmailDomain", "candCity", "candSector", "candDocMain"].forEach(id => { $(id).value = ""; });
-      onCityChange("cand"); populateSubBranches("cand"); onDocMainChange("cand");
-      $("candNoDoc").checked = false; $("candKvkk").checked = false;
-      $("candEmailPreview").textContent = "";
-      ui.candDocs = []; renderDocs("cand");
-      ["candEmailErr", "candBirthErr", "candPhoneErr", "candSectorAlert", "candDocAlert"].forEach(hideAlert);
-      ["candNameNext", "candBirthNext", "candPhoneNext", "candEmailNext", "candLocNext", "candSectorNext", "candDocNext", "candKvkkNext"].forEach(id => setNextHint(id, false));
+    // ================== ADAY PANELİ ==================
+    async function openCandidatePanel() {
+      show("v-cpanel");
+      cTab("jobs");
+      await loadJobs();
     }
-
-    function planText(c) {
-      if (c.plan === "trial") return `Ücretsiz deneme aktif — Başvuru: ${c.trial_apps_used} / ${c.trial_max} • Bitiş: ${fmtDate(c.trial_expires_at)}`;
-      if (c.plan === "pro") return `Pro (49 TL) aktif — Başvuru: ${c.pro_quota_used} / ${c.pro_quota_limit} • Bitiş: ${fmtDate(c.pro_expires_at)}`;
-      return c.pro_request_pending ? "Süre / hak doldu — Pro talebiniz onay bekliyor." : "Süre / hak doldu — Devam etmek için Pro (49 TL) gerekli.";
+    function cTab(t) {
+      document.querySelectorAll("#cTabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+      document.querySelectorAll(".ctab").forEach(x => x.style.display = x.dataset.t === t ? "" : "none");
+      if (t === "apps") refreshCandidate();
+      if (t === "prof") renderProfile();
     }
-
-    function renderCandidateSummary() {
-      const sum = $("candMembershipSummary"), box = $("candApplicationsBox");
-      const c = ui.cand;
-      if (!c) { sum.textContent = "Kayıtlı aday oturumu yok. Formu doldurup kaydettiğinizde başvurularınız burada görünür."; box.textContent = "Henüz başvuru kaydı bulunmuyor."; return; }
-      sum.innerHTML = `<strong>${esc(c.full_name)}</strong> • ${esc(c.city)} / ${esc(c.district)} • ${esc(c.sector)} — ${esc(c.sub_branch)}<br>${esc(planText(c))}
-        <br><button type="button" class="link-btn" onclick="candidateLogout()">Bu cihazdan çık / başka aday</button>`;
-      if (!c.applications.length) { box.textContent = "Henüz başvurduğunuz ilan bulunmuyor."; return; }
-      box.innerHTML = c.applications.map(a => {
-        const cls = a.employer_response === "Olumlu" ? "approved" : a.employer_response === "Olumsuz" ? "rejected" : "pending";
-        return `<div class="job-item applied">
-          <div><strong>${esc(a.job_title)}</strong> — ${esc(a.company_name)} (${esc(a.city)} / ${esc(a.district)})</div>
-          <div style="margin-top:6px;">İşveren Dönüşü: <span class="badge ${cls}">${esc(a.employer_response)}</span>
-          <span class="muted"> • ${fmtDate(a.created_at)}</span></div></div>`;
-      }).join("");
-    }
-
     async function refreshCandidate() {
-      const phone = store.get("hi_cand_phone");
-      if (phone) { ui.cand = await API.candidateStatus(phone); if (!ui.cand) store.del("hi_cand_phone"); }
-      setIcon(Boolean(ui.cand));
-      renderCandidateSummary();
+      const r = await rpc("hi_candidate_status", { p_token: TOK.get("candidate") });
+      if (sessionLost(r, "candidate")) return;
+      if (r && r.ok && r.profile) { ui.cand = r.profile; renderPlan(); renderApps(); }
     }
-    function candidateLogout() { store.del("hi_cand_phone"); ui.cand = null; setIcon(false); renderCandidateSummary(); toast("Aday oturumu kapatıldı."); }
-
-    // ==================== İLANLAR SAYFASI ====================
-    async function renderJobsPage() {
-      const bar = $("jobsMembershipBar"), proBox = $("jobsProUpgradeBox"), info = $("jobsFilterInfo"), feed = $("jobsFeedBox");
-      proBox.classList.remove("show");
-      const phone = store.get("hi_cand_phone");
-      if (!phone) {
-        showAlert("jobsMembershipBar", "İlanları görmek için önce Aday Sayfasındaki formu doldurup kaydedin.", "warn");
-        info.textContent = ""; feed.innerHTML = ""; return;
+    function renderPlan() {
+      const c = ui.cand; const el = $("cPlan");
+      if (c.plan === "trial") { el.className = "plan trial"; el.textContent = `Deneme: ${c.trial_apps_used} / ${c.trial_max} başvuru • ${fmtDay(c.trial_expires_at)} tarihine kadar`; }
+      else if (c.plan === "pro") { el.className = "plan pro"; el.textContent = `Pro: ${c.pro_quota_used} / ${c.pro_quota_limit} başvuru • ${fmtDay(c.pro_expires_at)} tarihine kadar`; }
+      else { el.className = "plan expired"; el.textContent = "Başvuru hakkınız doldu. Pro ile 30 günde 10 başvuru: 49 TL"; }
+      const box = $("cProBox");
+      if (c.plan !== "expired") { box.innerHTML = ""; updateWho(); return; }
+      box.innerHTML = c.payment_pending
+        ? `<div class="card"><h3>Pro Üyelik</h3><div class="alert warn">Havale bildiriminiz alındı. Ödeme kontrol edilince Pro açılacak.</div></div>`
+        : `<div class="card"><h3>Pro'ya Geç (49 TL)</h3><p class="muted">30 gün boyunca 10 başvuru hakkı.</p>
+            <button class="btn green" id="btnOpenCard" onclick="openCard()">💳 Kartla Öde</button>
+            <button class="btn light" onclick="showIban()">🏦 Havale / EFT ile Öde</button>
+            <div id="ibanBox" style="display:none;margin-top:12px"><div class="alert warn">${esc(IBAN_TEXT)}</div>
+            <button class="btn" id="btnIban" onclick="payIban()">Ödemeyi Yaptım</button></div></div>`;
+      updateWho();
+    }
+    async function loadJobs() {
+      $("cJobs").innerHTML = `<p class="muted">Yükleniyor…</p>`;
+      const r = await rpc("hi_list_jobs", { p_token: TOK.get("candidate") });
+      if (sessionLost(r, "candidate")) return;
+      if (!r || !r.ok) { $("cJobs").innerHTML = `<div class="alert err">${esc((r && r.msg) || "İlanlar yüklenemedi.")}</div>`; return; }
+      ui.cand = r.status; renderPlan();
+      const c = ui.cand;
+      if (r.locked) {
+        $("cJobsHead").textContent = "";
+        $("cJobs").innerHTML = `<p class="muted">İlanları görmek ve başvurmak için Pro üyelik gerekir.</p>`;
+        return;
       }
-      feed.textContent = "İlanlar yükleniyor...";
-      const c = await API.candidateStatus(phone);
-      if (!c) { store.del("hi_cand_phone"); ui.cand = null; setIcon(false); showAlert("jobsMembershipBar", "Aday kaydı bulunamadı. Lütfen formu tekrar doldurun.", "warn"); feed.innerHTML = ""; return; }
-      ui.cand = c; setIcon(true);
-
-      if (c.plan === "expired") {
-        showAlert("jobsMembershipBar", c.trial_expires_at || c.pro_expires_at
-          ? "Ücretsiz deneme veya Pro üyelik süreniz / başvuru hakkınız doldu."
-          : "Bu bilgilerle ücretsiz deneme daha önce kullanılmış.", "warn");
-        proBox.classList.add("show");
-        $("proBtn").disabled = c.pro_request_pending;
-        $("proPendingNote").textContent = c.pro_request_pending ? "Pro talebiniz alındı, ödeme onayı bekleniyor." : "";
-        info.textContent = ""; feed.innerHTML = ""; return;
-      }
-      showAlert("jobsMembershipBar", planText(c), "ok");
-      info.textContent = `Kriterleriniz: ${c.city} / ${c.district} (önce ${c.district}, sonra ${c.city} geneli) • İş Kolu: ${c.sector}`;
-
-      const jobs = await API.listJobs(c.city, c.district, c.sector);
-      if (!jobs.length) { feed.innerHTML = `<div class="alert-box warn show">Bu kriterlere uygun ilan bulunamadı, başka zaman tekrar deneyin</div>`; return; }
-      const applied = new Set(c.applications.map(a => a.job_id));
-      feed.innerHTML = jobs.map(j => {
-        const isPortal = j.source_type === "employer";
-        const done = applied.has(j.id);
-        const docs = (j.required_documents && j.required_documents.length) ? j.required_documents.join(", ") : "Belge şartı yok";
-        return `<div class="job-item ${done ? "applied" : (isPortal ? "" : "web")}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div><span class="badge ${isPortal ? "portal" : "web"}">${isPortal ? "Hemenİş AI İlanı" : "Güncel Aktif İlan"}</span>
-              <strong style="font-size:16px; margin-left:6px;">${esc(j.sub_branch)}</strong></div>
-            <button type="button" class="btn small ${done ? "applied" : "save"}" ${done ? "disabled" : ""} onclick="applyToJob('${esc(j.id)}', this)">${done ? "Başvuruldu" : "Başvur"}</button>
-          </div>
-          <div style="margin-top:6px; font-size:14px;"><strong>${esc(j.company_name)}</strong> — ${esc(j.city)} / ${esc(j.district)}</div>
-          <div class="muted" style="margin-top:4px;">Aranan Belgeler: ${esc(docs)} • Ücret: ${esc(j.wage_info)}</div>
-        </div>`;
+      $("cJobsHead").textContent = `${c.district}, ${c.city} • ${c.sector} • ${r.jobs.length} ilan`;
+      if (!r.jobs.length) { $("cJobs").innerHTML = `<div class="card muted">Şu an size uygun ilan yok. Yeni ilanlar eklendikçe burada görünecek.</div>`; return; }
+      $("cJobs").innerHTML = r.jobs.map(j => {
+        const docs = (j.required_documents || []);
+        const cls = j.applied ? "applied" : (!j.eligible ? "blocked" : "");
+        let btn;
+        if (j.applied) btn = `<span class="badge pend">✓ Başvuruldu</span>`;
+        else if (!j.eligible) btn = `<div class="muted" style="color:var(--err);font-weight:600">🔒 Gerekli belge sizde yok: ${esc(j.missing.join(", "))}</div>`;
+        else btn = `<button class="btn small green" data-job="${esc(j.id)}" onclick="applyJob(this.dataset.job, this)">✓ Başvur</button>`;
+        return `<div class="job ${cls}">
+          <div class="t">${esc(j.sub_branch)}</div>
+          <div class="s">${esc(j.company_name)} • ${esc(j.district)}</div>
+          <div class="d">Ücret: ${esc(j.wage_info)}</div>
+          <div class="d">Gerekli belge: ${docs.length ? esc(docs.join(", ")) : "Yok"}</div>
+          <div class="d muted">Son gün: ${fmtDay(j.expires_at)}${j.source_type === "web_scan" ? ' • <span class="badge off">Web ilanı</span>' : ""}</div>
+          ${btn}</div>`;
       }).join("");
     }
-
-    async function applyToJob(jobId, btn) {
-      if (!ui.cand) return;
-      btn.disabled = true; btn.textContent = "Gönderiliyor...";
-      const r = await API.apply(ui.cand.phone, jobId);
-      toast((r && r.msg) || "İşlem yapılamadı.", r && r.ok ? "ok" : "warn");
-      if (r && r.status) ui.cand = r.status;
-      await renderJobsPage();
-      renderCandidateSummary();
+    async function applyJob(id, btn) {
+      if (btn) btn.disabled = true;
+      const r = await rpc("hi_apply", { p_token: TOK.get("candidate"), p_job_id: id });
+      if (sessionLost(r, "candidate")) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Başvuru yapılamadı.", "err"); if (btn) btn.disabled = false; if (r && r.status) { ui.cand = r.status; } await loadJobs(); return; }
+      toast(r.msg); ui.cand = r.status;
+      await loadJobs();
+    }
+    function respBadge(x) { return x === "Olumlu" ? `<span class="badge yes">Olumlu</span>` : x === "Olumsuz" ? `<span class="badge no">Olumsuz</span>` : `<span class="badge wait">Durum: Bekliyor</span>`; }
+    function renderApps() {
+      const a = (ui.cand && ui.cand.applications) || [];
+      $("cApps").innerHTML = a.length ? a.map(x => `<div class="row"><b>${esc(x.job_title)}</b> — ${esc(x.company_name)}<br>
+        <span class="muted">${esc(x.district)} • ${fmtDate(x.created_at)}${x.job_open ? "" : " • İlan kapandı"}</span><div style="margin-top:6px">${respBadge(x.employer_response)}</div></div>`).join("")
+        : `<div class="card muted">Henüz başvurunuz yok.</div>`;
+    }
+    function renderProfile() {
+      const c = ui.cand; if (!c) return;
+      const docs = c.no_document ? "Belgem yok" : (c.documents || []).filter(v => !(c.documents || []).some(x => x.startsWith(v + SEP))).join(", ") || "-";
+      $("cProfile").innerHTML = [["Ad Soyad", c.full_name], ["Telefon", fmtPhone(c.phone)], ["Doğum Tarihi", isoToTr(c.birth_date)], ["E-posta", c.email],
+        ["Eğitim", c.education], ["Konum", c.city + " / " + c.district], ["Meslek", c.sub_branch + " (" + c.sector + ")"], ["Belgeler", docs]]
+        .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     }
 
-    async function requestPro() {
-      if (!ui.cand) return;
-      const r = await API.requestPro(ui.cand.phone, val("proMethod"));
-      toast((r && r.msg) || "Talep gönderilemedi.", r && r.ok ? "ok" : "warn");
-      renderJobsPage();
+    // ================== ÖDEME (TEST) ==================
+    function luhn(n) { let s = 0, alt = false; for (let i = n.length - 1; i >= 0; i--) { let d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return s % 10 === 0; }
+    function openCard() { ["kNo", "kExp", "kCvv"].forEach(id => $(id).value = ""); setAlert("kAlert", ""); openModal("mCard"); }
+    function showIban() { $("ibanBox").style.display = ""; }
+    async function payCard() {
+      const no = $("kNo").value.replace(/\D/g, ""), exp = $("kExp").value, cvv = $("kCvv").value.replace(/\D/g, "");
+      const m = /^(\d{2})\/(\d{2})$/.exec(exp);
+      if (no.length < 15 || no.length > 16 || !luhn(no)) { setAlert("kAlert", "Kart numarası geçersiz.", "err"); return; }
+      if (!m || +m[1] < 1 || +m[1] > 12 || new Date(2000 + +m[2], +m[1], 1) <= new Date()) { setAlert("kAlert", "Son kullanma tarihi geçersiz.", "err"); return; }
+      if (cvv.length !== 3) { setAlert("kAlert", "CVV 3 rakam olmalıdır.", "err"); return; }
+      await busy("btnPayCard", async () => {
+        // Kart bilgisi sunucuya gönderilmez: yalnızca "kartla ödendi (test)" bildirilir.
+        const r = await rpc("hi_pay", { p_token: TOK.get("candidate"), p_method: "card" });
+        if (sessionLost(r, "candidate")) { closeModal("mCard"); return; }
+        if (!r || !r.ok) { setAlert("kAlert", (r && r.msg) || "Ödeme yapılamadı.", "err"); return; }
+        ["kNo", "kExp", "kCvv"].forEach(id => $(id).value = "");
+        closeModal("mCard"); toast(r.msg); ui.cand = r.status; await loadJobs();
+      });
+    }
+    async function payIban() {
+      await busy("btnIban", async () => {
+        const r = await rpc("hi_pay", { p_token: TOK.get("candidate"), p_method: "iban" });
+        if (sessionLost(r, "candidate")) return;
+        if (!r || !r.ok) { toast((r && r.msg) || "Bildirim gönderilemedi.", "err"); return; }
+        toast(r.msg); ui.cand = r.status; renderPlan();
+      });
     }
 
-    // ==================== İŞVEREN SAYFASI ====================
-    function onEmpPhoneChange() {
-      const inp = $("empPhone");
-      const d = phone10(inp.value);
-      hideAlert("empPhoneErr");
-      if (d.length > 0 && !"2345".includes(d[0])) showAlert("empPhoneErr", "Numara 5 (GSM) veya 2 / 3 / 4 ile başlayan alan kodu (örn. 224) ile başlamalıdır.");
-      inp.value = fmtPhone(d);
-      const ok = d.length === 10 && "2345".includes(d[0]);
-      setNextHint("empPhoneNext", ok);
-      if (ok) focusNext("empEmailUser");
+    // ================== İŞVEREN ==================
+    function openEmployerForm(p) {
+      $("eCompany").value = p ? p.company_name : "";
+      $("eContact").value = p ? p.contact_name : "";
+      $("eContactPhone").value = fmtPhone(p ? p.contact_phone : (ui.empPhone || ""));
+      $("eEmail").value = p ? p.email : "";
+      $("eKvkk").checked = Boolean(p);
+      ["eContactPhoneErr", "eEmailErr"].forEach(id => $(id).textContent = "");
+      setAlert("eFormAlert", "");
+      show("v-eform");
+    }
+    function editEmployer() { openEmployerForm(ui.emp); }
+    async function saveEmployer() {
+      $("eCompany").value = titleTr($("eCompany").value); $("eContact").value = titleTr($("eContact").value);
+      const cp = phone10($("eContactPhone").value);
+      let e = "";
+      if ($("eCompany").value.length < 2) e = "Lütfen firma adını yazın.";
+      else if ($("eContact").value.split(" ").length < 2) e = "Lütfen yetkilinin adını ve soyadını yazın.";
+      else if (!/^[2-5]\d{9}$/.test(cp)) e = "Telefon 10 rakam olmalıdır (5XX… veya alan kodu ile sabit hat).";
+      else if (!emailOk($("eEmail").value)) e = "E-posta eksik: yazdıktan sonra listeden uzantıyı seçin.";
+      else if (!$("eKvkk").checked) e = "Devam etmek için KVKK onayını işaretleyin.";
+      if (e) { setAlert("eFormAlert", e, "err"); return; }
+      await busy("btnSaveEmp", async () => {
+        const r = await rpc("hi_save_employer", { p_token: TOK.get("employer"), p: { company_name: $("eCompany").value, contact_name: $("eContact").value, contact_phone: cp, email: $("eEmail").value, kvkk: true } });
+        if (sessionLost(r, "employer")) return;
+        if (!r || !r.ok) { setAlert("eFormAlert", (r && r.msg) || "Kaydedilemedi.", "err"); return; }
+        ui.emp = r.profile; toast(r.msg); openEmployerPanel();
+      });
+    }
+    function openEmployerPanel() { show("v-epanel"); eTab("new"); renderEmp(); }
+    async function refreshEmp() {
+      const r = await rpc("hi_employer_status", { p_token: TOK.get("employer") });
+      if (sessionLost(r, "employer")) return;
+      if (r && r.ok && r.profile) { ui.emp = r.profile; renderEmp(); }
+    }
+    function eTab(t) {
+      document.querySelectorAll("#eTabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+      document.querySelectorAll(".etab").forEach(x => x.style.display = x.dataset.t === t ? "" : "none");
+      if (t === "mine") refreshEmp();
+    }
+    function renderEmp() {
+      const e = ui.emp; if (!e) return;
+      const left = e.max - e.used;
+      $("eQuota").className = "plan " + (left > 0 ? "trial" : "expired");
+      $("eQuota").textContent = left > 0
+        ? `İlan hakkı: ${e.used} / ${e.max}` + (e.window_expires_at ? ` • Yenilenme: ${fmtDay(e.window_expires_at)}` : "")
+        : `İlan hakkınız doldu. Yeni hak: ${fmtDay(e.window_expires_at)}`;
+      $("eProfile").innerHTML = [["Firma", e.company_name], ["Yetkili", e.contact_name], ["Telefon", fmtPhone(e.contact_phone)], ["E-posta", e.email]]
+        .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+      const stateBadge = s => s === "active" ? `<span class="badge yes">Yayında</span>` : s === "closed" ? `<span class="badge off">Kapatıldı</span>` : s === "removed" ? `<span class="badge no">Kaldırıldı</span>` : `<span class="badge off">Süresi doldu</span>`;
+      $("eJobs").innerHTML = e.jobs.length ? e.jobs.map(j => `<div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-size:18px;font-weight:800">${esc(j.sub_branch)}</div>
+          <div class="muted">${esc(j.city)} / ${esc(j.district)} • ${fmtDay(j.published_at)}</div></div>${stateBadge(j.state)}</div>
+          <div style="margin:8px 0;font-size:15px">Ücret: ${esc(j.wage_info)}<br>Belge şartı: ${j.required_documents.length ? esc(j.required_documents.join(", ")) : "Yok"}</div>
+          ${j.state === "active" ? `<div class="btn-row" style="margin-bottom:10px"><button class="btn small light" data-id="${esc(j.id)}" onclick="editWage(this.dataset.id)">Ücreti Düzenle</button>
+            <button class="btn small red" data-id="${esc(j.id)}" onclick="closeJob(this.dataset.id)">✓ Eleman Bulundu, Kapat</button></div>` : ""}
+          <h3>Başvuranlar (${j.applications.length})</h3>
+          ${j.applications.length ? j.applications.map(a => `<div class="row"><b>${esc(a.candidate_name)}</b> ${respBadge(a.employer_response)}<br>
+            <a href="tel:+90${esc(a.candidate_phone)}">${esc(fmtPhone(a.candidate_phone))}</a> • ${esc(a.education || "")}<br>
+            <span class="muted">Belgeler: ${a.no_document ? "Yok" : esc((a.documents || []).filter(v => !(a.documents || []).some(x => x.startsWith(v + SEP))).join(", ") || "-")}</span>
+            <div class="actions"><button class="btn small green" data-id="${esc(a.id)}" onclick="respond(this.dataset.id,'Olumlu')">✓ Olumlu</button>
+            <button class="btn small red" data-id="${esc(a.id)}" onclick="respond(this.dataset.id,'Olumsuz')">✕ Olumsuz</button></div></div>`).join("")
+            : `<p class="muted">Henüz başvuru yok.</p>`}
+        </div>`).join("") : `<div class="card muted">Henüz ilanınız yok.</div>`;
+      updateWho();
+    }
+    async function postJob() {
+      const job = jJob.get();
+      let e = "";
+      if (!$("jCity").value || !$("jDistrict").value) e = "Lütfen il ve ilçe seçin.";
+      else if (!job) e = "Lütfen aranan mesleği seçin.";
+      if (e) { setAlert("jAlert", e, "err"); return; }
+      await busy("btnPostJob", async () => {
+        const r = await rpc("hi_post_job", { p_token: TOK.get("employer"), p: { city: $("jCity").value, district: $("jDistrict").value,
+          sector: job.sector, sub_branch: job.sub, required_documents: jDocs.get(), wage_info: $("jWage").value.trim() } });
+        if (sessionLost(r, "employer")) return;
+        if (!r || !r.ok) { setAlert("jAlert", ((r && r.msg) || "İlan yayınlanamadı.").replace(". Yeni ilan", ".\nYeni ilan"), "err"); return; }
+        setAlert("jAlert", "");
+        ui.emp = r.profile; toast(r.msg);
+        jJob.set(null); jDocs.set([]); $("jWage").value = "";
+        renderEmp(); eTab("mine");
+      });
+    }
+    async function closeJob(id) {
+      if (!confirm("Eleman bulundu mu? İlan yayından kaldırılacak. (Kapatılan ilan da 5 ilan hakkınızdan sayılır.)")) return;
+      const r = await rpc("hi_close_job", { p_token: TOK.get("employer"), p_job_id: id });
+      if (sessionLost(r, "employer")) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      ui.emp = r.profile; renderEmp(); toast(r.msg);
+    }
+    async function editWage(id) {
+      const j = ui.emp.jobs.find(x => x.id === id);
+      const v = prompt("Yeni ücret bilgisi:", j ? j.wage_info : "");
+      if (v === null) return;
+      const r = await rpc("hi_edit_job", { p_token: TOK.get("employer"), p_job_id: id, p_wage: v });
+      if (sessionLost(r, "employer")) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      ui.emp = r.profile; renderEmp(); toast(r.msg);
+    }
+    async function respond(id, resp) {
+      const r = await rpc("hi_set_response", { p_token: TOK.get("employer"), p_app_id: id, p_response: resp });
+      if (sessionLost(r, "employer")) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      ui.emp = r.profile; renderEmp(); toast(r.msg);
     }
 
-    async function addEmployerDoc() {
-      if (val("empCustomDoc").trim()) { await proposeDoc("emp"); return; }
-      addSelectedDoc("emp");
+    // ================== YÖNETİCİ ==================
+    function openAdmin() {
+      try { ui.adminTok = sessionStorage.getItem("hi3_admin"); } catch (_) {}
+      if (ui.adminTok) { loadAdmin(); return; }
+      setAlert("aLoginAlert", ""); show("v-alogin");
+    }
+    async function adminLogin() {
+      await busy("btnAdminLogin", async () => {
+        const r = await rpc("hi_admin_login", { p_phone: phone10($("aPhone").value), p_password: $("aPass").value });
+        $("aPass").value = "";
+        if (!r || !r.ok) { setAlert("aLoginAlert", (r && r.msg) || "Giriş yapılamadı.", "err"); return; }
+        ui.adminTok = r.token; try { sessionStorage.setItem("hi3_admin", r.token); } catch (_) {}
+        await loadAdmin();
+      });
+    }
+    async function adminLogout() {
+      await rpc("hi_admin_logout", { p_token: ui.adminTok });
+      ui.adminTok = null; try { sessionStorage.removeItem("hi3_admin"); } catch (_) {}
+      goHome();
+    }
+    function adminLost(r) {
+      if (r && r.code === "session") { ui.adminTok = null; try { sessionStorage.removeItem("hi3_admin"); } catch (_) {} setAlert("aLoginAlert", r.msg, "err"); show("v-alogin"); return true; }
+      return false;
+    }
+    function aTab(t) {
+      document.querySelectorAll("#aTabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+      document.querySelectorAll(".atab").forEach(x => x.style.display = x.dataset.t === t ? "" : "none");
+    }
+    const KIND_TR = { sector: "İş kolu", sub_branch: "Meslek", doc: "Belge", doc_sub: "Belge türü" };
+    async function loadAdmin() {
+      const r = await rpc("hi_admin_overview", { p_token: ui.adminTok });
+      if (adminLost(r)) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      show("v-apanel");
+      const s = r.stats;
+      $("aStats").innerHTML = [["Aday", s.candidates], ["İşveren", s.employers], ["Yayındaki ilan", s.jobs], ["Başvuru", s.applications],
+        ["Bugün aday", s.today_candidates], ["Bugün ilan", s.today_jobs], ["Bugün başvuru", s.today_applications], ["Bugün ödeme", s.today_payments]]
+        .map(([k, v]) => `<div><strong>${v}</strong>${k}</div>`).join("");
+      $("aPay").innerHTML = r.payments.length ? r.payments.map(p => `<div class="row"><b>${esc(p.candidate_name)}</b> • ${esc(fmtPhone(p.candidate_phone))}<br>
+        <span class="muted">Havale / EFT • ${fmtDate(p.created_at)}</span><div class="actions">
+        <button class="btn small green" data-id="${esc(p.id)}" onclick="adminPay(this.dataset.id,'approved')">Ödeme Alındı — Onayla</button>
+        <button class="btn small red" data-id="${esc(p.id)}" onclick="adminPay(this.dataset.id,'rejected')">Reddet</button></div></div>`).join("") : `<p class="muted">Bekleyen yok.</p>`;
+      $("aDictPend").innerHTML = r.dict_pending.length ? r.dict_pending.map(d => `<div class="row"><b>${esc(d.value)}</b>
+        <span class="muted">— ${esc(KIND_TR[d.kind] || d.kind)}${d.parent ? " • " + esc(d.parent) : ""}</span><div class="actions">
+        <button class="btn small green" data-id="${esc(d.id)}" onclick="adminItem(this.dataset.id,'approved')">Onayla</button>
+        <button class="btn small red" data-id="${esc(d.id)}" onclick="adminItem(this.dataset.id,'rejected')">Reddet</button></div></div>`).join("") : `<p class="muted">Bekleyen yok.</p>`;
+      $("aDictRecent").innerHTML = r.dict_recent.length ? r.dict_recent.map(d => `<div class="row"><b>${esc(d.value)}</b>
+        <span class="muted">— ${esc(KIND_TR[d.kind] || d.kind)}${d.parent ? " • " + esc(d.parent) : ""}</span>
+        <div class="actions"><button class="btn small red" data-id="${esc(d.id)}" onclick="adminItem(this.dataset.id,'deleted')">Sil</button></div></div>`).join("") : `<p class="muted">Yok.</p>`;
+      $("aLog").innerHTML = r.audit.map(a => `<div style="font-size:14px;padding:6px 0;border-bottom:1px solid #eef2f6">${fmtDate(a.created_at)} • ${esc(a.event_type)} <span class="muted">(${esc(a.actor_role)})</span></div>`).join("") || `<p class="muted">Kayıt yok.</p>`;
+    }
+    async function adminPay(id, d) {
+      const r = await rpc("hi_admin_decide_payment", { p_token: ui.adminTok, p_id: id, p_decision: d });
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      toast(d === "approved" ? "Pro üyelik açıldı." : "Reddedildi."); loadAdmin();
+    }
+    async function adminItem(id, d) {
+      if (d === "deleted" && !confirm("Bu seçenek listeden silinsin mi?")) return;
+      const r = await rpc("hi_admin_decide_item", { p_token: ui.adminTok, p_id: id, p_decision: d });
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      toast("Kaydedildi."); loadAdmin();
+    }
+    async function adminSearch() {
+      const r = await rpc("hi_admin_search", { p_token: ui.adminTok, p_q: $("aQ").value });
+      if (adminLost(r)) return;
+      if (!r || !r.ok) { $("aFind").innerHTML = `<div class="alert err">${esc((r && r.msg) || "Hata")}</div>`; return; }
+      const fr = (kind, x) => `<button class="btn small ${x.frozen ? "green" : "red"}" data-id="${esc(x.id)}" onclick="adminFreeze('${kind}',this.dataset.id,${!x.frozen})">${x.frozen ? "Hesabı Aç" : "Hesabı Dondur"}</button>`;
+      let h = `<h3>Adaylar (${r.candidates.length})</h3>` + (r.candidates.map(c => `<div class="row"><b>${esc(c.full_name)}</b> ${c.frozen ? `<span class="badge no">Donduruldu</span>` : ""}<br>
+        <span class="muted">${esc(fmtPhone(c.phone))} • ${esc(c.city)}/${esc(c.district)} • ${esc(c.sector)} • ${esc(c.plan)}</span><div class="actions">${fr("candidate", c)}</div></div>`).join("") || `<p class="muted">Yok.</p>`);
+      h += `<h3>İşverenler (${r.employers.length})</h3>` + (r.employers.map(e => `<div class="row"><b>${esc(e.company_name)}</b> ${e.frozen ? `<span class="badge no">Donduruldu</span>` : ""}<br>
+        <span class="muted">${esc(fmtPhone(e.phone))}</span>
+        ${e.jobs.map(j => `<div style="margin-top:6px">• ${esc(j.title)} — ${esc(j.city)}/${esc(j.district)} <button class="link" data-id="${esc(j.id)}" onclick="adminRemoveJob(this.dataset.id)">İlanı kaldır</button></div>`).join("")}
+        <div class="actions">${fr("employer", e)}</div></div>`).join("") || `<p class="muted">Yok.</p>`);
+      $("aFind").innerHTML = h;
+    }
+    async function adminFreeze(kind, id, on) {
+      if (on && !confirm("Hesap dondurulsun mu? Kişi giriş yapamaz, ilanları görünmez.")) return;
+      const r = await rpc("hi_admin_set_frozen", { p_token: ui.adminTok, p_kind: kind, p_id: id, p_frozen: on });
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      toast(on ? "Hesap donduruldu." : "Hesap açıldı."); adminSearch();
+    }
+    async function adminRemoveJob(id) {
+      if (!confirm("İlan yayından kaldırılsın mı?")) return;
+      const r = await rpc("hi_admin_remove_job", { p_token: ui.adminTok, p_job_id: id });
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      toast("İlan kaldırıldı."); adminSearch();
     }
 
-    async function publishEmployerJob() {
-      hideAlert("empSubmitAlert");
-      const company = normalizeTrText(val("empCompany"));
-      const contact = normalizeTrText(val("empContact"));
-      const phone = phone10(val("empPhone"));
-      const email = buildEmail("emp");
-      const city = val("empCity"), district = val("empDistrict"), sector = val("empSector"), sub = val("empSubBranch");
-      const wage = val("empWage").trim() || "Görüşmede Belirlenecek";
-      if (val("empDocMain")) addSelectedDoc("emp");
-
-      const missing = [];
-      if (company.length < 2) missing.push("firma ismi");
-      if (wordCount(contact) < 2) missing.push("yetkili ad soyad");
-      if (!/^[2-5]\d{9}$/.test(phone)) missing.push("telefon");
-      if (!email) missing.push("e-posta");
-      if (!city || !district) missing.push("il / ilçe");
-      if (!sector || !sub) missing.push("iş kolu / pozisyon");
-      if (missing.length) { showAlert("empSubmitAlert", "Eksik veya hatalı alan: " + missing.join(", ") + "."); return; }
-      if (!$("empKvkk").checked) { showAlert("empSubmitAlert", "İlan vermek için KVKK onayını işaretleyin."); return; }
-
-      const btn = $("empPublishBtn"); btn.disabled = true; btn.textContent = "Yayınlanıyor...";
-      const r = await API.postJob({ company_name: company, contact_name: contact, phone, phone_type: phone[0] === "5" ? "gsm" : "landline",
-        email, city, district, sector, sub_branch: sub, required_documents: ui.empDocs.slice(), wage_info: wage, kvkk: true });
-      btn.disabled = false; btn.textContent = "İlan Ver";
-      if (!r || !r.ok) { showAlert("empSubmitAlert", (r && r.msg) || "İlan yayınlanamadı.", "warn"); return; }
-      store.set("hi_emp_phone", phone);
-      resetEmployerForm();
-      showAlert("empSubmitAlert", r.msg, "ok");
-      renderEmployerDashboard();
+    // ================== KONUM ==================
+    function onCity(p) {
+      const city = $(p + "City").value;
+      fillSelect(p + "District", city ? CITIES[city] : [], city ? "İlçe seçin" : "Önce il seçin");
+      $(p + "District").disabled = !city;
     }
 
-    function resetEmployerForm() {
-      ["empCompany", "empContact", "empPhone", "empEmailUser", "empCustomSector", "empCustomDoc", "empWage"].forEach(id => { $(id).value = ""; });
-      ["empEmailDomain", "empCity", "empSector", "empDocMain"].forEach(id => { $(id).value = ""; });
-      onCityChange("emp"); populateSubBranches("emp"); onDocMainChange("emp");
-      $("empKvkk").checked = false;
-      $("empEmailPreview").textContent = "";
-      ui.empDocs = []; renderDocs("emp");
-      ["empEmailErr", "empPhoneErr", "empSectorAlert", "empDocAlert"].forEach(hideAlert);
-      ["empCompanyNext", "empContactNext", "empPhoneNext", "empEmailNext", "empLocNext", "empSectorNext", "empDocNext", "empWageNext"].forEach(id => setNextHint(id, false));
-    }
+    // ================== BAŞLANGIÇ ==================
+    function init() {
+      fillSelect("cEdu", EDUCATION, "Seçin");
+      const cities = sortTr(Object.keys(CITIES));
+      fillSelect("cCity", cities, "İl seçin"); fillSelect("jCity", cities, "İl seçin");
+      onCity("c"); onCity("j");
+      $("cCity").addEventListener("change", () => onCity("c"));
+      $("jCity").addEventListener("change", () => onCity("j"));
+      bindPhone("loginPhone"); bindPhone("eContactPhone"); bindPhone("aPhone");
+      bindEmail("cEmail", "cEmailList", "cEmailErr"); bindEmail("eEmail", "eEmailList", "eEmailErr");
+      $("cName").addEventListener("blur", () => { $("cName").value = titleTr($("cName").value); });
+      $("cBirth").addEventListener("input", () => {
+        const d = $("cBirth").value.replace(/\D/g, "").slice(0, 8);
+        $("cBirth").value = d.length > 4 ? `${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}.${d.slice(2)}` : d;
+        const b = parseBirth($("cBirth").value);
+        $("cBirthErr").textContent = d.length === 8 ? (!b ? "Geçersiz tarih." : (b.age < 15 || b.age > 80) ? "Yaşınız 15 ile 80 arasında olmalıdır." : "") : "";
+      });
+      $("loginCode").addEventListener("keydown", e => { if (e.key === "Enter") verifyCode(); });
+      $("loginPhone").addEventListener("keydown", e => { if (e.key === "Enter") sendCode(); });
+      $("kNo").addEventListener("input", () => { const d = $("kNo").value.replace(/\D/g, "").slice(0, 16); $("kNo").value = d.replace(/(\d{4})(?=\d)/g, "$1 "); });
+      $("kExp").addEventListener("input", () => { const d = $("kExp").value.replace(/\D/g, "").slice(0, 4); $("kExp").value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d; });
+      $("cNoDoc").addEventListener("change", () => cDocs.disable($("cNoDoc").checked));
+      // Kişi düzeltme yapınca eski hata yazısı kalksın
+      [["v-cform", "cFormAlert"], ["v-eform", "eFormAlert"], ["v-epanel", "jAlert"], ["mCard", "kAlert"]].forEach(([v, al]) => {
+        ["input", "change"].forEach(ev => $(v).addEventListener(ev, () => setAlert(al, "")));
+        $(v).addEventListener("click", e => { if (e.target.closest(".pk-item")) setAlert(al, ""); });
+      });
 
-    async function renderEmployerDashboard() {
-      const box = $("empMyJobsBox"), info = $("empSessionInfo");
-      const phone = store.get("hi_emp_phone");
-      if (!phone) { info.textContent = ""; box.textContent = "Henüz yayınlanmış ilanınız bulunmuyor."; return; }
-      box.textContent = "Yükleniyor...";
-      const d = await API.employerDashboard(phone);
-      if (!d) { store.del("hi_emp_phone"); info.textContent = ""; box.textContent = "Henüz yayınlanmış ilanınız bulunmuyor."; return; }
-      info.innerHTML = `<strong>${esc(d.company_name)}</strong> • Bu dönem ilan hakkı: ${d.used} / ${d.max} • Dönem sonu: ${fmtDate(d.window_expires_at)}
-        <br><button type="button" class="link-btn" onclick="employerLogout()">Bu cihazdan çık / başka firma</button>`;
-      if (!d.jobs.length) { box.textContent = "Henüz yayınlanmış ilanınız bulunmuyor."; return; }
-      box.innerHTML = d.jobs.map(job => {
-        const apps = job.applications.length === 0
-          ? `<div class="muted" style="margin-top:6px;">Henüz başvuru yok.</div>`
-          : job.applications.map(a => {
-              const cls = a.employer_response === "Olumlu" ? "approved" : a.employer_response === "Olumsuz" ? "rejected" : "pending";
-              const docs = a.no_document ? "Belgesi yok" : (a.documents || []).join(", ") || "-";
-              return `<div class="list-row" style="margin-top:8px;">
-                <strong>${esc(a.candidate_name)}</strong> • <a href="tel:0${esc(a.candidate_phone)}">${esc(fmtPhone(a.candidate_phone))}</a>
-                <div class="muted">Belgeler: ${esc(docs)} • ${fmtDate(a.created_at)}</div>
-                <div>Durum: <span class="badge ${cls}">${esc(a.employer_response)}</span></div>
-                <div class="actions">
-                  <button type="button" class="btn small save" onclick="setEmployerResponse('${esc(a.id)}','Olumlu')">Olumlu</button>
-                  <button type="button" class="btn warn-btn small" onclick="setEmployerResponse('${esc(a.id)}','Olumsuz')">Olumsuz</button>
-                </div></div>`;
-            }).join("");
-        return `<div class="job-item ${job.active ? "" : "web"}">
-          <div><span class="badge ${job.active ? "portal" : "passive"}">${job.active ? "Yayında" : "Süresi doldu"}</span> <strong>${esc(job.sub_branch)}</strong></div>
-          <div class="muted" style="margin-top:4px;">${esc(job.city)} / ${esc(job.district)} • ${esc(job.sector)} • Ücret: ${esc(job.wage_info)} • Bitiş: ${fmtDate(job.expires_at)}</div>
-          ${apps}</div>`;
-      }).join("");
-    }
+      const ph = "Meslek arayın (ör. kasiyer)";
+      cJob = createPicker("cJobPicker", { mode: "job", role: "candidate", token: () => TOK.get("candidate"), placeholder: ph });
+      cDocs = createPicker("cDocPicker", { mode: "doc", role: "candidate", token: () => TOK.get("candidate"), placeholder: "Belge arayın (ör. ehliyet, SRC)" });
+      jJob = createPicker("jJobPicker", { mode: "job", role: "employer", token: () => TOK.get("employer"), placeholder: ph });
+      jDocs = createPicker("jDocPicker", { mode: "doc", role: "employer", anyOption: true, token: () => TOK.get("employer"), placeholder: "Belge arayın (ör. ehliyet, SRC)",
+        onChange: () => { $("jDocNote").textContent = jDocs && jDocs.get().length ? "Yalnızca bu belgelere sahip adaylar başvurabilir." : "Seçmezseniz: belge şartı yok."; } });
 
-    async function setEmployerResponse(appId, resp) {
-      const r = await API.setResponse(store.get("hi_emp_phone"), appId, resp);
-      toast((r && r.msg) || "İşlem yapılamadı.", r && r.ok ? "ok" : "warn");
-      renderEmployerDashboard();
+      // Onaylanmış yeni seçenekleri listeye ekle
+      rpc("hi_dictionary_extras", {}).then(r => {
+        if (Array.isArray(r)) { r.forEach(x => addDict(x.kind, x.parent, x.value)); [cJob, cDocs, jJob, jDocs].forEach(p => p.refresh()); }
+      });
+      // Açık oturum varsa doğrudan panele geç
+      if (TOK.get("candidate")) startLogin("candidate");
+      else if (TOK.get("employer")) startLogin("employer");
     }
-    function employerLogout() { store.del("hi_emp_phone"); renderEmployerDashboard(); toast("İşveren oturumu kapatıldı."); }
-
-    // ==================== YÖNETİCİ ====================
-    async function loginAdmin() {
-      hideAlert("adminLoginErr");
-      const r = await API.adminLogin(val("adminPhone"), val("adminPass"));
-      $("adminPhone").value = ""; $("adminPass").value = "";
-      if (!r || !r.ok) { showAlert("adminLoginErr", (r && r.msg) || "Yönetici giriş bilgileri doğrulanamadı."); return; }
-      ui.adminToken = r.token;
-      try { sessionStorage.setItem("hi_admin_token", r.token); } catch (_) {}
-      renderAdmin();
-    }
-    async function logoutAdmin() {
-      if (ui.adminToken) await API.adminLogout(ui.adminToken);
-      ui.adminToken = null;
-      try { sessionStorage.removeItem("hi_admin_token"); } catch (_) {}
-      renderAdmin();
-    }
-    async function renderAdmin() {
-      const showLogin = () => { $("adminLoginCard").style.display = "block"; $("adminPanelCard").style.display = "none"; };
-      if (!ui.adminToken) { showLogin(); return; }
-      const d = await API.adminOverview(ui.adminToken);
-      if (!d || d.ok === false) {
-        ui.adminToken = null; try { sessionStorage.removeItem("hi_admin_token"); } catch (_) {}
-        showLogin(); if (d && d.msg) showAlert("adminLoginErr", d.msg); return;
-      }
-      $("adminLoginCard").style.display = "none"; $("adminPanelCard").style.display = "block";
-      const s = d.stats || {};
-      $("adminStats").innerHTML = `<div><strong>${s.candidates || 0}</strong>Aday</div><div><strong>${s.employers || 0}</strong>İşveren</div>
-        <div><strong>${s.jobs || 0}</strong>Aktif İlan</div><div><strong>${s.applications || 0}</strong>Başvuru</div>`;
-
-      $("adminProBox").innerHTML = d.pro_requests.length ? d.pro_requests.map(r => `<div class="list-row">
-        <strong>${esc(r.candidate_name)}</strong> • ${esc(fmtPhone(r.candidate_phone || ""))} • ${r.method === "iban" ? "IBAN / Havale" : "Kart"} • ${fmtDate(r.created_at)}
-        <div class="actions"><button class="btn small save" onclick="decidePro('${esc(r.id)}','approved')">Ödeme Alındı — Onayla</button>
-        <button class="btn small warn-btn" onclick="decidePro('${esc(r.id)}','rejected')">Reddet</button></div></div>`).join("")
-        : `<div class="muted">Bekleyen Pro talebi yok.</div>`;
-
-      const typeName = { sector: "İş kolu", sub_branch: "Alt branş", document: "Belge" };
-      $("adminApprovalsBox").innerHTML = d.approvals.length ? d.approvals.map(a => `<div class="list-row">
-        <strong>${esc(a.proposed_value)}</strong> • ${typeName[a.entity_type] || esc(a.entity_type)}${a.parent_value ? " (" + esc(a.parent_value) + ")" : ""}
-        • ${a.submitted_by_role === "candidate" ? "Aday" : "İşveren"}
-        <div class="actions"><button class="btn small save" onclick="decideCustom('${esc(a.id)}','approved')">Onayla</button>
-        <button class="btn small warn-btn" onclick="decideCustom('${esc(a.id)}','rejected')">Reddet</button></div></div>`).join("")
-        : `<div class="muted">Bekleyen öneri yok.</div>`;
-
-      $("adminAuditBox").innerHTML = d.audit.length ? d.audit.map(l => `<div class="muted" style="padding:4px 0; border-bottom:1px solid #e2e8f0;">
-        <strong style="color:var(--ink);">${esc(l.event_type)}</strong> • ${esc(l.actor_role)} • ${fmtDate(l.created_at)}</div>`).join("")
-        : `<div class="muted">Kayıt bulunmuyor.</div>`;
-      $("adminResetBox").style.display = REMOTE ? "none" : "block";
-    }
-    async function decideCustom(id, dec) {
-      await API.adminDecideCustom(ui.adminToken, id, dec);
-      if (dec === "approved") { buildDictionary(await API.dictionaryExtras()); refreshDictSelects(); }
-      renderAdmin();
-    }
-    async function decidePro(id, dec) { await API.adminDecidePro(ui.adminToken, id, dec); renderAdmin(); }
-    function resetTestData() {
-      if (!confirm("Bu cihazdaki tüm test verileri silinsin mi?")) return;
-      LocalAPI.resetAll(); store.del("hi_cand_phone"); store.del("hi_emp_phone");
-      ui.cand = null; setIcon(false); buildDictionary([]); refreshDictSelects(); renderAdmin(); toast("Test verileri sıfırlandı.");
-    }
-
-    // ==================== BAŞLANGIÇ ====================
-    (async function init() {
-      if (!REMOTE) {
-        $("modeBanner").style.display = "block";
-        $("modeBanner").firstElementChild.textContent = "TEST MODU: Supabase anahtarı girilmedi. Veriler yalnızca bu cihazın tarayıcısında tutulur.";
-        showAlert("adminLocalNote", "Test modunda yönetici girişi şifre istemez; veriler yalnızca bu cihazdadır. Canlıda giriş Supabase üzerinden doğrulanır.", "warn");
-      }
-      fillSelect("candEmailDomain", EMAIL_DOMAINS, "Uzantı Seçin");
-      fillSelect("empEmailDomain", EMAIL_DOMAINS, "Uzantı Seçin");
-      const cityList = Object.keys(CITIES).sort((a, b) => a.localeCompare(b, "tr"));
-      fillSelect("candCity", cityList, "İl Seçin"); fillSelect("empCity", cityList, "İl Seçin");
-      onCityChange("cand"); onCityChange("emp");
-      buildDictionary(await API.dictionaryExtras());
-      refreshDictSelects();
-      onDocMainChange("cand"); onDocMainChange("emp");
-      try { ui.adminToken = sessionStorage.getItem("hi_admin_token"); } catch (_) {}
-      await refreshCandidate();
-      renderEmployerDashboard();
-    })();
-  </script><script>buildEmail=function(p){var i=$(p+"EmailUser"),m={"ı":"i","İ":"i","I":"i","ş":"s","Ş":"s","ç":"c","Ç":"c","ğ":"g","Ğ":"g","ü":"u","Ü":"u","ö":"o","Ö":"o"},u=String(i.value||"").replace(/[ıİIşŞçÇğĞüÜöÖ]/g,function(c){return m[c]}).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"").toLowerCase(),k=u.indexOf("@");if(k>0&&EMAIL_DOMAINS.indexOf(u.slice(k))>=0){$(p+"EmailDomain").value=u.slice(k);u=u.slice(0,k)}if(i.value!==u)i.value=u;var d=val(p+"EmailDomain"),v=$(p+"EmailPreview"),e="";hideAlert(p+"EmailErr");if(!u&&!d){v.textContent="";setNextHint(p+"EmailNext",false);return""}if(d.charAt(0)=="@"){if(u.indexOf("@")>=0)showAlert(p+"EmailErr","Kullanıcı adına @ yazmayın; uzantıyı listeden seçin.","warn");else e=u+d}else if(d){if(!/^[^@\s]+@[^@\s]+$/.test(u))showAlert(p+"EmailErr","Bu uzantı için önce \"ad@firmaadi\" yazın, sonra uzantıyı seçin.","warn");else e=u+d}var ok=!!e&&/^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$/.test(e);if(e&&!ok)showAlert(p+"EmailErr","Kullanıcı adında yalnızca harf, rakam, nokta, alt çizgi ve tire kullanın.","warn");else if(u&&!d)showAlert(p+"EmailErr","Şimdi yandaki listeden uzantıyı seçin.","warn");v.textContent=(u&&d)?"Oluşan e-posta: "+u+d:"";setNextHint(p+"EmailNext",ok);return ok?e:""};</script>
+    init();
+  </script>
 </body>
 </html>
