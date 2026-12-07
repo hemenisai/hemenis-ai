@@ -58,6 +58,9 @@
     .btn.small { display: inline-block; width: auto; padding: 9px 14px; font-size: 15px; border-radius: 10px; }
     .btn + .btn { margin-top: 10px; }
     .btn-row { display: flex; gap: 10px; } .btn-row .btn { margin-top: 0; }
+    a.tel { color: var(--primary); font-weight: 800; text-decoration: none; border-bottom: 2px solid #bfd3ea; }
+    .logrow { font-size: 14px; padding: 8px 0; border-bottom: 1px solid #eef2f6; }
+    .logrow .tm { color: var(--muted); font-size: 12px; display: block; }
     .link { background: none; border: none; color: var(--primary); font-weight: 700; cursor: pointer; padding: 0; font-size: 15px; text-decoration: underline; }
     .big-choice { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px;
       padding: 20px 18px; margin-bottom: 14px; cursor: pointer; color: var(--ink); }
@@ -362,6 +365,15 @@
       <div class="atab" data-t="sum">
         <div class="card"><h3>Genel Durum</h3><div class="stats" id="aStats"></div></div>
         <div class="card"><h3>Ücretsiz Dönem ve İlan Hakları</h3><div id="aSettings"></div></div>
+        <div class="card"><h3>Test Verisi (deneme için)</h3>
+          <p class="muted" style="margin-top:0">Sahte numaralar 599 ile başlar. Gerçek kayıtlara dokunmaz. Temizle ile hepsi silinir.</p>
+          <div class="field"><label class="lbl" for="tE">Kaç işveren</label><input id="tE" type="number" inputmode="numeric" value="20" min="0" max="100" /></div>
+          <div class="field"><label class="lbl" for="tJ">İşveren başına ilan</label><input id="tJ" type="number" inputmode="numeric" value="3" min="0" max="8" /></div>
+          <div class="field"><label class="lbl" for="tC">Kaç aday</label><input id="tC" type="number" inputmode="numeric" value="100" min="0" max="300" /></div>
+          <div class="field"><label class="lbl" for="tA">Aday başına en çok başvuru</label><input id="tA" type="number" inputmode="numeric" value="5" min="0" max="15" /></div>
+          <div class="btn-row"><button class="btn green" id="btnSeed" onclick="seedTest()">Test Verisi Üret</button><button class="btn red" onclick="clearTest()">Temizle</button></div>
+          <div id="tRes" class="muted" style="margin-top:10px"></div>
+        </div>
         <div class="card"><h3>Onay Bekleyen Yeni Seçenekler</h3><div id="aDictPend"></div></div>
         <div class="card"><h3>Son Onaylananlar</h3><div id="aDictRecent"></div></div>
       </div>
@@ -372,12 +384,17 @@
         </div>
         <div id="aFind"></div>
       </div>
-      <div class="atab" data-t="log" style="display:none"><div class="card" id="aLog"></div></div>
+      <div class="atab" data-t="log" style="display:none"><div class="card">
+        <div class="field"><label class="lbl" for="lQ">Ara (ad, firma, ilan)</label><input id="lQ" type="text" onkeydown="if(event.key==='Enter')loadLogs(true)" /></div>
+        <div class="field"><label class="lbl" for="lG">Tür</label><select id="lG" onchange="loadLogs(true)"><option value="">Hepsi</option><option value="giris">Girişler</option><option value="basvuru">Başvurular</option><option value="ilan">İlanlar</option><option value="hesap">Hesaplar</option><option value="uyari">Uyarılar ve engeller</option><option value="yonetici">Yönetici işlemleri</option></select></div>
+        <button class="btn small" onclick="loadLogs(true)">Ara</button>
+        <div id="aLog" style="margin-top:10px"></div>
+        <button class="btn small light" id="lMore" style="display:none;margin-top:10px" onclick="loadLogs(false)">Daha fazla göster</button></div></div>
       <button class="btn light" onclick="adminLogout()">Çıkış Yap</button>
     </section>
   </main>
 
-  <footer><button class="link" style="font-size:13px;color:#64748b" onclick="openAdmin()">Yönetici girişi</button><div style="margin-top:6px">Hemenİş AI • v3.2.1</div></footer>
+  <footer><button class="link" style="font-size:13px;color:#64748b" onclick="openAdmin()">Yönetici girişi</button><div style="margin-top:6px">Hemenİş AI • v3.3</div></footer>
 
   <!-- KVKK penceresi -->
   <div class="modal" id="mKvkk" onclick="if(event.target===this)closeModal('mKvkk')">
@@ -1038,8 +1055,10 @@
       el.textContent = `Ücretsiz hizmet • Bugün: ${c.apps_today || 0} / ${c.apps_daily_max || 20} başvuru`;
       updateWho();
     }
-    async function loadJobs() {
-      $("cJobs").innerHTML = `<div class="skel"></div><div class="skel"></div>`;
+    const JOB_PAGE = 15;
+    async function loadJobs(keep) {
+      if (!keep) ui.jobShow = JOB_PAGE;
+      if (!keep || !ui.jobsAll) $("cJobs").innerHTML = `<div class="skel"></div><div class="skel"></div>`;
       const r = await rpc("hi_list_jobs", { p_token: TOK.get("candidate") });
       if (sessionLost(r, "candidate")) return;
       if (!r || !r.ok) { $("cJobs").innerHTML = `<div class="alert err">${esc((r && r.msg) || "İlanlar yüklenemedi.")}</div>`; return; }
@@ -1050,9 +1069,13 @@
         $("cJobs").innerHTML = `<p class="muted">İlanları görmek ve başvurmak için Pro üyelik gerekir.</p>`;
         return;
       }
-      $("cJobsHead").textContent = `${c.district}, ${c.city} • ${c.sector} • ${r.jobs.length} ilan`;
+      const rank = j => j.applied ? 1 : (j.eligible ? 0 : 2);
+      ui.jobsAll = r.jobs.map((j, i) => ({ j, i })).sort((a, b) => rank(a.j) - rank(b.j) || a.i - b.i).map(x => x.j);
+      const okN = ui.jobsAll.filter(j => !j.applied && j.eligible).length;
+      $("cJobsHead").textContent = `${c.district}, ${c.city} • ${c.sector} • ${r.jobs.length} ilan` + (okN ? ` • ${okN} başvurulabilir` : "");
       if (!r.jobs.length) { $("cJobs").innerHTML = `<div class="empty"><div class="ic">🔍</div><b>Şu an size uygun ilan yok</b><p>Yeni ilanlar eklendikçe burada görünecek. Daha sonra tekrar bakın.</p><button class="btn small light" onclick="refreshCandidate()">↻ Yenile</button></div>`; return; }
-      $("cJobs").innerHTML = r.jobs.map(j => {
+      const total = ui.jobsAll.length, shown = ui.jobsAll.slice(0, ui.jobShow);
+      $("cJobs").innerHTML = shown.map(j => {
         const docs = (j.required_documents || []);
         const cls = j.applied ? "applied" : (!j.eligible ? "blocked" : "");
         let btn;
@@ -1063,18 +1086,19 @@
           <div class="t">${esc(j.sub_branch)}</div>
           <div class="s">${esc(j.company_name)} • ${esc(j.district)}</div>
           <div class="d">Ücret: ${esc(j.wage_info)}</div>
-          <div class="d">Gerekli belge: ${docs.length ? esc(docs.join(", ")) : "Yok"}</div>
+          ${docs.length ? `<div class="d">Gerekli belge: ${esc(docs.join(", "))}</div>` : ""}
           <div class="d muted">Son gün: ${fmtDay(j.expires_at)}${j.source_type === "web_scan" ? ' • <span class="badge off">Web ilanı</span>' : ""}</div>
           ${btn}</div>`;
-      }).join("");
+      }).join("") + (total > shown.length ? `<button class="btn light" onclick="moreJobs()">Daha fazla göster (${total - shown.length} ilan daha)</button>` : "");
     }
+    function moreJobs() { ui.jobShow += JOB_PAGE; loadJobs(true); }
     async function applyJob(id, btn) {
       if (btn) btn.disabled = true;
       const r = await rpc("hi_apply", { p_token: TOK.get("candidate"), p_job_id: id });
       if (sessionLost(r, "candidate")) return;
       if (!r || !r.ok) { toast((r && r.msg) || "Başvuru yapılamadı.", "err"); if (btn) btn.disabled = false; if (r && r.status) { ui.cand = r.status; } await loadJobs(); return; }
       toast(r.msg); ui.cand = r.status;
-      await loadJobs();
+      await loadJobs(true);
     }
     function respBadge(x) { return x === "Olumlu" ? `<span class="badge yes">Olumlu</span>` : x === "Olumsuz" ? `<span class="badge no">Olumsuz</span>` : `<span class="badge wait">Durum: Bekliyor</span>`; }
     function renderApps() {
@@ -1148,15 +1172,15 @@
       $("eJobs").innerHTML = e.jobs.length ? e.jobs.map(j => `<div class="card">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-size:18px;font-weight:800">${esc(j.sub_branch)}</div>
           <div class="muted">${esc(j.city)} / ${esc(j.district)} • ${fmtDay(j.published_at)}</div></div>${stateBadge(j.state)}</div>
-          <div style="margin:8px 0;font-size:15px">Ücret: ${esc(j.wage_info)}<br>Belge şartı: ${j.required_documents.length ? esc(j.required_documents.join(", ")) : "Yok"}</div>
+          <div style="margin:8px 0;font-size:15px">Ücret: ${esc(j.wage_info)}${j.required_documents.length ? `<br>Belge şartı: ${esc(j.required_documents.join(", "))}` : ""}</div>
           ${j.state === "active" ? `<div class="btn-row" style="margin-bottom:10px"><button class="btn small light" data-id="${esc(j.id)}" onclick="editWage(this.dataset.id)">Ücreti Düzenle</button>
             <button class="btn small red" data-id="${esc(j.id)}" onclick="closeJob(this.dataset.id)">✓ Eleman Bulundu, Kapat</button></div>` : ""}
           <h3>Başvuranlar (${j.applications.length})</h3>
           ${j.applications.length ? j.applications.map(a => `<div class="row"><b>${esc(a.candidate_name)}</b> ${respBadge(a.employer_response)}<br>
-            <a href="tel:+90${esc(a.candidate_phone)}">${esc(fmtPhone(a.candidate_phone))}</a> • ${esc(a.education || "")}<br>
+            <a class="tel" href="tel:+90${esc(a.candidate_phone)}">📞 ${esc(fmtPhone(a.candidate_phone))}</a> • ${esc(a.education || "")}<br>
             <span class="muted">Belgeler: ${a.no_document ? "Yok" : esc((a.documents || []).filter(v => !(a.documents || []).some(x => x.startsWith(v + SEP))).join(", ") || "-")}</span>
-            <div class="actions"><button class="btn small green" data-id="${esc(a.id)}" onclick="respond(this.dataset.id,'Olumlu')">✓ Olumlu</button>
-            <button class="btn small red" data-id="${esc(a.id)}" onclick="respond(this.dataset.id,'Olumsuz')">✕ Olumsuz</button></div></div>`).join("")
+            <div class="actions">${a.employer_response !== "Olumlu" ? `<button class="btn small green" data-id="${esc(a.id)}" onclick="respond(this.dataset.id,'Olumlu')">✓ ${a.employer_response === "Olumsuz" ? "Olumlu yap" : "Olumlu"}</button>` : ""}
+            ${a.employer_response !== "Olumsuz" ? `<button class="btn small red" data-id="${esc(a.id)}" onclick="respond(this.dataset.id,'Olumsuz')">✕ ${a.employer_response === "Olumlu" ? "Olumsuz yap" : "Olumsuz"}</button>` : ""}</div></div>`).join("")
             : `<p class="muted">Henüz başvuru yok.</p>`}
         </div>`).join("") : `<div class="empty"><div class="ic">📝</div><b>Henüz ilanınız yok</b><p>İlk ilanınızı bir dakikada verin.</p><button class="btn small" onclick="eTab('new')">İlan Ver</button></div>`;
       updateWho();
@@ -1167,6 +1191,8 @@
       if (!$("jCity").value || !$("jDistrict").value) e = "Lütfen il ve ilçe seçin.";
       else if (!job) e = "Lütfen aranan mesleği seçin.";
       if (e) { setAlert("jAlert", e, "err"); return; }
+      const dup = ((ui.emp && ui.emp.jobs) || []).some(x => x.state === "active" && x.city === $("jCity").value && x.district === $("jDistrict").value && x.sub_branch === job.sub);
+      if (dup && !confirm(`Aynı yerde "${job.sub}" ilanınız zaten yayında. Yine de yeni bir ilan verilsin mi? (Yeni ilan da ilan hakkınızdan sayılır.)`)) return;
       await busy("btnPostJob", async () => {
         const r = await rpc("hi_post_job", { p_token: TOK.get("employer"), p: { city: $("jCity").value, district: $("jDistrict").value,
           sector: job.sector, sub_branch: job.sub, required_documents: jDocs.get(), wage_info: fmtWage($("jWage").value) } });
@@ -1247,7 +1273,38 @@
       $("aDictRecent").innerHTML = r.dict_recent.length ? r.dict_recent.map(d => `<div class="row"><b>${esc(d.value)}</b>
         <span class="muted">— ${esc(KIND_TR[d.kind] || d.kind)}${d.parent ? " • " + esc(d.parent) : ""}</span>
         <div class="actions"><button class="btn small red" data-id="${esc(d.id)}" onclick="adminItem(this.dataset.id,'deleted')">Sil</button></div></div>`).join("") : `<p class="muted">Yok.</p>`;
-      $("aLog").innerHTML = r.audit.map(a => `<div style="font-size:14px;padding:6px 0;border-bottom:1px solid #eef2f6">${fmtDate(a.created_at)} • ${esc(a.event_type)} <span class="muted">(${esc(a.actor_role)})</span></div>`).join("") || `<p class="muted">Kayıt yok.</p>`;
+      loadLogs(true);
+    }
+    let logLast = null;
+    async function loadLogs(reset) {
+      if (reset) logLast = null;
+      const r = await rpc("hi_admin_logs", { p_token: ui.adminTok, p_q: $("lQ").value, p_group: $("lG").value, p_before: reset ? null : logLast, p_limit: 40 });
+      if (adminLost(r)) return;
+      if (!r || !r.ok) { $("aLog").innerHTML = `<div class="alert err">${esc((r && r.msg) || "Kayıtlar yüklenemedi.")}</div>`; return; }
+      const rows = r.rows.slice(0, r.limit), more = r.rows.length > r.limit;
+      const html = rows.map(a => `<div class="logrow"><span class="tm">${fmtDate(a.created_at)}</span>${esc(a.text)}</div>`).join("");
+      if (reset) $("aLog").innerHTML = html || `<p class="muted">Kayıt yok.</p>`; else $("aLog").insertAdjacentHTML("beforeend", html);
+      if (rows.length) logLast = rows[rows.length - 1].id;
+      $("lMore").style.display = more ? "" : "none";
+    }
+    async function seedTest() {
+      const n = id => parseInt($(id).value, 10) || 0;
+      if (!confirm(`${n("tE")} işveren, ${n("tC")} aday ve ilanlar/başvurular üretilsin mi? (Sahte veridir, Temizle ile silinir.)`)) return;
+      await busy("btnSeed", async () => {
+        const r = await rpc("hi_admin_seed_test", { p_token: ui.adminTok, p_emps: n("tE"), p_jobs: n("tJ"), p_cands: n("tC"), p_apps: n("tA") });
+        if (adminLost(r)) return;
+        if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+        $("tRes").textContent = `Üretildi: ${r.employers} işveren, ${r.jobs} ilan, ${r.candidates} aday, ${r.applications} başvuru.`;
+        loadAdmin();
+      });
+    }
+    async function clearTest() {
+      if (!confirm("Bütün test verisi (599 ile başlayan sahte numaralar) silinsin mi?")) return;
+      const r = await rpc("hi_admin_clear_test", { p_token: ui.adminTok });
+      if (adminLost(r)) return;
+      if (!r || !r.ok) { toast((r && r.msg) || "Hata", "err"); return; }
+      $("tRes").textContent = `Silindi: ${r.employers} işveren, ${r.candidates} aday.`;
+      loadAdmin();
     }
     async function loadAdminSettings() {
       const r = await rpc("hi_admin_get_settings", { p_token: ui.adminTok });
